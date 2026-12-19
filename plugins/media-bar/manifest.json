@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "taruroma.musicbar",
+  "name": "Music Bar",
+  "version": "0.1.0",
+  "author": "taruroma",
+  "description": "A floating bar at the top of the screen with previous, play/pause, next, the track title and the volume.",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Service.qml" }
+}

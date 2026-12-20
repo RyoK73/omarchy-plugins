@@ -2,5 +2,6 @@
   "previous": "前の曲",
   "play": "再生",
   "pause": "一時停止",
-  "next": "次の曲"
+  "next": "次の曲",
+  "nothingPlaying": "再生中なし"
 }

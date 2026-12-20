@@ -2,5 +2,6 @@
   "previous": "Previous",
   "play": "Play",
   "pause": "Pause",
-  "next": "Next"
+  "next": "Next",
+  "nothingPlaying": "Nothing playing"
 }

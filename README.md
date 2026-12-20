@@ -85,6 +85,18 @@ omarchy agent look plugin plugins/media-bar
 omarchy bar move taruroma.musicbar --section centerBegin --index 0
 ```
 
+### システム全体のフォントを変更する
+
+```bash
+omarchy-font-set "PlemolJP Console NF"
+```
+
+**使用可能なフォントの確認方法**
+
+```bash
+omarchy font list
+```
+
 ## プラグインを追加する
 
 1. `plugins/` の下に、機能名のディレクトリを作ります。

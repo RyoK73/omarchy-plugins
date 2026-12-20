@@ -2,9 +2,16 @@
   "schemaVersion": 1,
   "id": "taruroma.musicbar",
   "name": "Music Bar",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "taruroma",
-  "description": "A floating bar at the top of the screen with previous, play/pause, next, the track title and the volume.",
-  "kinds": ["service"],
-  "entryPoints": { "service": "Service.qml" }
+  "description": "A bar widget with previous, play/pause, next, the track title and the volume.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Music Bar",
+    "description": "Now-playing controls, track title and volume",
+    "category": "Media",
+    "defaultSection": "left",
+    "allowMultiple": false
+  }
 }

@@ -5,10 +5,10 @@ Omarchy シェル用のプラグイン集です。
 
 ## 構成
 
-| ディレクトリ | プラグイン ID | 内容 |
-|---|---|---|
+| ディレクトリ         | プラグイン ID       | 内容                                                      |
+| -------------------- | ------------------- | --------------------------------------------------------- |
 | `plugins/media-bar/` | `taruroma.musicbar` | 前へ・再生/一時停止・次へ、曲名、音量を表示するバーです。 |
-| `scripts/` | - | リポジトリ全体で使う補助スクリプトです。 |
+| `scripts/`           | -                   | リポジトリ全体で使う補助スクリプトです。                  |
 
 ## 使い方
 
@@ -21,6 +21,69 @@ scripts/link-plugins.sh
 
 すでに別のものがあるリンクは、上書きせずに警告します。
 何度実行しても結果は同じです。
+
+## 有効化と配置
+
+リンクを張っただけでは、プラグインは無効のままで、バーにも出ません。
+`omarchy plugin list` では `disabled` と表示されます。
+`shell.json` に ID を書き足すだけでも、有効にはなりません。
+
+1. リンクを張ります。
+
+   ```bash
+   scripts/link-plugins.sh
+   ```
+
+2. ウィジェットをバーに置きます。このコマンドが、有効化と配置を一度に行います。
+
+   ```bash
+   omarchy bar put taruroma.musicbar --section left
+   ```
+
+3. 状態を確認します。`enabled` と表示されれば成功です。
+
+   ```bash
+   omarchy plugin list | grep taruroma
+   ```
+
+すでにバーにあるウィジェットは、同じコマンドを実行しても動かしません。
+
+設定は `~/.config/omarchy/shell.json` に保存されます。
+
+### 変更が反映されないとき
+
+通常は、ファイルを保存すると、プラグインが自動で再読み込みされます。
+
+反映されないときは、プラグインだけを再読み込みします。
+
+```bash
+omarchy-shell shell reloadPlugins
+```
+
+それでも変わらないときは、シェル全体を再起動します。
+
+```bash
+omarchy restart shell
+```
+
+注意: `omarchy restart shell` は、バーとメニューなど、シェルの画面をすべて一度閉じます。
+
+### 表示されないとき
+
+次のコマンドで、ウィジェットの描画と QML のエラーを確認します。
+
+```bash
+omarchy agent look plugin plugins/media-bar
+```
+
+### 配置を変える
+
+置く場所を変えるには、`omarchy bar move` を使います。
+セクションは `left`、`centerBegin`、`centerEnd`、`tray`、`right` から選びます。
+
+```bash
+omarchy bar move taruroma.musicbar --section centerBegin --index 0
+```
 
 ## プラグインを追加する
 

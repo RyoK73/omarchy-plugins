@@ -3,6 +3,7 @@ import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import qs.Ui
 import qs.Commons
+import qs.Commons as Commons
 import "Model.js" as Model
 
 // BarWidget shows the previous, play/pause and next buttons, the track title and the volume in the bar.
@@ -12,6 +13,10 @@ BarWidget {
   moduleName: "taruroma.musicbar"
 
   readonly property real labelMaxWidth: Style.space(260)
+
+  // islandForeground is the text color that matches the island background.
+  // It replaces the bar's own text color, which follows the wallpaper behind a clear bar and can turn dark on the dark island.
+  readonly property color islandForeground: Commons.Color.popups.text
 
   // players is not readonly, so that `omarchy agent look plugin --set` can replace it to preview the no-media state.
   property var players: Mpris.players ? Mpris.players.values : []
@@ -65,6 +70,19 @@ BarWidget {
   implicitWidth: row.implicitWidth + Style.space(14)
   implicitHeight: barSize
 
+  // island is the rounded background that sets this widget apart from the rest of the bar.
+  // It takes the popup colors, so that it follows the theme.
+  Rectangle {
+    id: island
+    anchors.centerIn: parent
+    width: parent.implicitWidth
+    height: parent.implicitHeight - Style.space(6)
+    radius: Style.cornerRadius
+    color: Commons.Color.popups.background
+    border.color: Commons.Color.popups.border
+    border.width: Style.space(1)
+  }
+
   Row {
     id: row
     anchors.centerIn: parent
@@ -80,7 +98,7 @@ BarWidget {
       Button {
         iconText: Model.glyphPrevious
         tooltipText: strings.t("previous")
-        foreground: root.bar ? root.bar.barForeground : "white"
+        foreground: root.islandForeground
         enabled: root.hasMedia && root.activePlayer.canGoPrevious
         opacity: enabled ? 1.0 : 0.4
         onClicked: root.previous()
@@ -89,7 +107,7 @@ BarWidget {
       Button {
         iconText: root.isPlaying ? Model.glyphPause : Model.glyphPlay
         tooltipText: root.isPlaying ? strings.t("pause") : strings.t("play")
-        foreground: root.bar ? root.bar.barForeground : "white"
+        foreground: root.islandForeground
         enabled: root.hasMedia && root.activePlayer.canTogglePlaying
         opacity: enabled ? 1.0 : 0.4
         onClicked: root.togglePlaying()
@@ -98,7 +116,7 @@ BarWidget {
       Button {
         iconText: Model.glyphNext
         tooltipText: strings.t("next")
-        foreground: root.bar ? root.bar.barForeground : "white"
+        foreground: root.islandForeground
         enabled: root.hasMedia && root.activePlayer.canGoNext
         opacity: enabled ? 1.0 : 0.4
         onClicked: root.next()
@@ -118,7 +136,7 @@ BarWidget {
         id: labelText
         textFormat: Text.PlainText
         text: root.hasMedia ? root.label : strings.t("nothingPlaying")
-        color: root.bar ? root.bar.barForeground : "white"
+        color: root.islandForeground
         font.family: root.bar ? root.bar.fontFamily : Style.font.family
         font.pixelSize: Style.font.body
         anchors.verticalCenter: parent.verticalCenter
@@ -158,7 +176,7 @@ BarWidget {
         Text {
           textFormat: Text.PlainText
           text: Model.volumeGlyph(root.volumePercent, root.muted)
-          color: root.bar ? root.bar.barForeground : "white"
+          color: root.islandForeground
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.icon
           anchors.verticalCenter: parent.verticalCenter
@@ -167,7 +185,7 @@ BarWidget {
         Text {
           textFormat: Text.PlainText
           text: I18n.formatNumber(root.volumePercent) + "%"
-          color: Qt.darker(root.bar ? root.bar.barForeground : "white", root.muted ? 1.8 : 1.0)
+          color: Qt.darker(root.islandForeground, root.muted ? 1.8 : 1.0)
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.body
           anchors.verticalCenter: parent.verticalCenter

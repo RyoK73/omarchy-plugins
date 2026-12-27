@@ -22,7 +22,8 @@ Column {
     width: Style.space(160)
     height: Style.space(160)
     radius: Style.space(10)
-    interactive: false
+    interactive: root.barWidget.canRaiseActivePlayer
+    onClicked: root.barWidget.raiseActivePlayer()
 
     SizedImage {
       id: art
@@ -64,32 +65,45 @@ Column {
     }
   }
 
-  Column {
+  Item {
     width: parent.width
-    spacing: Style.space(4)
+    height: trackText.implicitHeight
 
-    Text {
-      textFormat: Text.PlainText
+    Column {
+      id: trackText
       width: parent.width
-      horizontalAlignment: Text.AlignHCenter
-      elide: Text.ElideRight
-      text: root.player ? (root.player.trackTitle || root.barWidget.label) : root.strings.t("nothingPlaying")
-      color: Commons.Color.popups.text
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.body
-      font.bold: true
+      spacing: Style.space(4)
+
+      Text {
+        textFormat: Text.PlainText
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+        text: root.player ? (root.player.trackTitle || root.barWidget.label) : root.strings.t("nothingPlaying")
+        color: Commons.Color.popups.text
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.body
+        font.bold: true
+      }
+
+      Text {
+        textFormat: Text.PlainText
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+        visible: text !== ""
+        text: root.player && root.player.trackTitle ? (root.player.trackArtist || "") : ""
+        color: Commons.Color.popups.text
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.body
+      }
     }
 
-    Text {
-      textFormat: Text.PlainText
-      width: parent.width
-      horizontalAlignment: Text.AlignHCenter
-      elide: Text.ElideRight
-      visible: text !== ""
-      text: root.player && root.player.trackTitle ? (root.player.trackArtist || "") : ""
-      color: Commons.Color.popups.text
-      font.family: root.fontFamily
-      font.pixelSize: Style.font.body
+    MouseArea {
+      anchors.fill: parent
+      enabled: root.barWidget.canRaiseActivePlayer
+      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+      onClicked: root.barWidget.raiseActivePlayer()
     }
   }
 
@@ -186,15 +200,5 @@ Column {
         font.pixelSize: Style.font.body
       }
     }
-  }
-
-  RaisedButton {
-    width: parent.width
-    height: Style.space(46)
-    radius: Style.space(14)
-    text: root.strings.t("openPlayer")
-    fontFamily: root.fontFamily
-    enabled: root.barWidget.canRaiseActivePlayer
-    onClicked: root.barWidget.raiseActivePlayer()
   }
 }

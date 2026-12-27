@@ -18,8 +18,30 @@ Item {
 
   signal clicked()
 
-  readonly property bool pressed: mouseArea.pressed
+  property var registeredBar: null
+  // The bar's own press handler lies over its widgets and takes their presses, so it reports a held button here.
+  property int heldButtons: Qt.NoButton
+
+  readonly property bool pressed: enabled && (mouseArea.pressed || heldButtons !== Qt.NoButton)
+  // The bar drops a tooltip whose target does not report this as true.
+  readonly property bool tooltipHovered: visible && interactive && mouseArea.containsMouse
   readonly property color faceColor: Qt.tint(Commons.Color.popups.background, Util.alpha(Commons.Color.popups.text, 0.18))
+
+  // The bar calls triggerPress for a click on a registered target.
+  function triggerPress(button) {
+    if (bar) bar.hideTooltip(root)
+    if (enabled && button === Qt.LeftButton) clicked()
+  }
+
+  function syncClickRegistration() {
+    if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(root)
+    registeredBar = bar
+    if (registeredBar && registeredBar.registerClickTarget) registeredBar.registerClickTarget(root)
+  }
+
+  onBarChanged: syncClickRegistration()
+  Component.onCompleted: syncClickRegistration()
+  Component.onDestruction: if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(root)
 
   implicitWidth: Style.space(34)
   implicitHeight: Style.space(34)

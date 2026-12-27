@@ -151,6 +151,7 @@ Column {
     }
 
     PanelSlider {
+      bar: root.barWidget.bar
       width: parent.width - muteButton.width - percentBox.width - parent.spacing * 2
       anchors.verticalCenter: parent.verticalCenter
       enabled: root.barWidget.hasSink
@@ -170,7 +171,7 @@ Column {
       TextMetrics {
         id: percentMetrics
         font: percentText.font
-        text: I18n.formatNumber(100) + "%"
+        text: root.barWidget.widestVolumeText
       }
 
       Text {
@@ -178,7 +179,7 @@ Column {
         textFormat: Text.PlainText
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
-        text: I18n.formatNumber(root.barWidget.volumePercent) + "%"
+        text: root.barWidget.volumeText
         color: Commons.Color.popups.text
         opacity: root.barWidget.muted ? 0.4 : 1.0
         font.family: root.fontFamily

@@ -31,6 +31,8 @@ BarWidget {
   readonly property real volume: hasSink ? sink.audio.volume : 0
   readonly property bool muted: hasSink ? sink.audio.muted : false
   readonly property int volumePercent: Model.volumePercent(volume)
+  readonly property string volumeText: percentText(volumePercent)
+  readonly property string widestVolumeText: percentText(100)
 
   // canRaiseActivePlayer is true when the active player can be brought to the front.
   readonly property bool canRaiseActivePlayer: !!activePlayer && !!activePlayer.canRaise
@@ -42,6 +44,10 @@ BarWidget {
 
   // PwObjectTracker keeps the default sink bound, so that its volume and mute state stay readable.
   PwObjectTracker { objects: root.sink ? [root.sink] : [] }
+
+  function percentText(percent) {
+    return I18n.formatNumber(percent) + "%"
+  }
 
   function previous() {
     if (canPrevious) activePlayer.previous()
@@ -157,7 +163,7 @@ BarWidget {
       TextMetrics {
         id: volumeMetrics
         font: labelText.font
-        text: I18n.formatNumber(100) + "%"
+        text: root.widestVolumeText
       }
 
       Item {
@@ -193,7 +199,7 @@ BarWidget {
         textFormat: Text.PlainText
         anchors.centerIn: parent
         visible: root.showingVolume
-        text: I18n.formatNumber(root.volumePercent) + "%"
+        text: root.volumeText
         color: root.islandForeground
         font: labelText.font
       }

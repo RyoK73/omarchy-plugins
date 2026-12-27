@@ -6,8 +6,6 @@ import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
 
-// BarWidget shows the previous, play/pause and next buttons, the track title and the volume in the bar.
-// It holds the playback and volume state itself, so that no separate service is needed.
 BarWidget {
   id: root
   moduleName: "taruroma.musicbar"
@@ -24,38 +22,57 @@ BarWidget {
   readonly property bool hasMedia: activePlayer !== null
   readonly property bool isPlaying: !!activePlayer && !!activePlayer.isPlaying
   readonly property string label: activePlayer ? Model.nowPlayingLabel(activePlayer.trackTitle, activePlayer.trackArtist) : ""
+  readonly property bool canPrevious: !!activePlayer && !!activePlayer.canGoPrevious
+  readonly property bool canTogglePlaying: !!activePlayer && !!activePlayer.canTogglePlaying
+  readonly property bool canNext: !!activePlayer && !!activePlayer.canGoNext
 
   readonly property var sink: Pipewire.defaultAudioSink
   readonly property bool hasSink: !!sink && !!sink.audio
   readonly property real volume: hasSink ? sink.audio.volume : 0
   readonly property bool muted: hasSink ? sink.audio.muted : false
   readonly property int volumePercent: Model.volumePercent(volume)
+  readonly property string volumeText: percentText(volumePercent)
+  readonly property string widestVolumeText: percentText(100)
 
   // canRaiseActivePlayer is true when the active player can be brought to the front.
   readonly property bool canRaiseActivePlayer: !!activePlayer && !!activePlayer.canRaise
+
+  property bool popupOpen: false
+  property bool showingVolume: false
 
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   // PwObjectTracker keeps the default sink bound, so that its volume and mute state stay readable.
   PwObjectTracker { objects: root.sink ? [root.sink] : [] }
 
+  function percentText(percent) {
+    return I18n.formatNumber(percent) + "%"
+  }
+
   function previous() {
-    if (activePlayer && activePlayer.canGoPrevious) activePlayer.previous()
+    if (canPrevious) activePlayer.previous()
   }
 
   function next() {
-    if (activePlayer && activePlayer.canGoNext) activePlayer.next()
+    if (canNext) activePlayer.next()
   }
 
   function togglePlaying() {
-    if (activePlayer && activePlayer.canTogglePlaying) activePlayer.togglePlaying()
+    if (canTogglePlaying) activePlayer.togglePlaying()
+  }
+
+  function setVolume(value) {
+    if (!hasSink) return
+    sink.audio.muted = false
+    sink.audio.volume = value
   }
 
   // stepVolume raises the volume by one step when direction is 1, and lowers it when direction is -1.
   function stepVolume(direction) {
     if (!hasSink) return
-    sink.audio.muted = false
-    sink.audio.volume = Model.stepVolume(sink.audio.volume, direction)
+    setVolume(Model.stepVolume(sink.audio.volume, direction))
+    showingVolume = true
+    volumeReadout.restart()
   }
 
   function toggleMute() {
@@ -64,144 +81,163 @@ BarWidget {
 
   // raiseActivePlayer brings the active player to the front. It does nothing when the player cannot be raised.
   function raiseActivePlayer() {
-    if (canRaiseActivePlayer) activePlayer.raise()
+    if (!canRaiseActivePlayer) return
+    close()
+    activePlayer.raise()
   }
 
-  implicitWidth: row.implicitWidth + Style.space(14)
+  function close() {
+    popupOpen = false
+  }
+
+  Timer {
+    id: volumeReadout
+    interval: 1500
+    onTriggered: root.showingVolume = false
+  }
+
+  implicitWidth: row.implicitWidth
   implicitHeight: barSize
 
-  // island is the rounded background that sets this widget apart from the rest of the bar.
-  // It takes the popup colors, so that it follows the theme.
-  Rectangle {
+  IslandSurface {
     id: island
-    anchors.centerIn: parent
-    width: parent.implicitWidth
-    height: parent.implicitHeight - Style.space(6)
-    radius: Style.cornerRadius
-    color: Commons.Color.popups.background
-    border.color: Commons.Color.popups.border
-    border.width: Style.space(1)
+    anchors.bottom: parent.bottom
+    width: parent.width
+    height: root.barSize - Style.space(10)
+  }
+
+  WheelHandler {
+    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+    onWheel: function(event) {
+      if (event.angleDelta.y > 0) root.stepVolume(1)
+      else if (event.angleDelta.y < 0) root.stepVolume(-1)
+    }
   }
 
   Row {
     id: row
-    anchors.centerIn: parent
-    spacing: Style.space(6)
+    anchors.verticalCenter: island.verticalCenter
+    spacing: Style.space(12)
 
     // Transport controls keep previous, play, next in every language, matching their glyphs.
     Row {
-      spacing: Style.space(2)
+      spacing: Style.space(12)
       anchors.verticalCenter: parent.verticalCenter
       LayoutMirroring.enabled: false
       LayoutMirroring.childrenInherit: true
 
-      Button {
+      RaisedButton {
         iconText: Model.glyphPrevious
         tooltipText: strings.t("previous")
-        foreground: root.islandForeground
-        enabled: root.hasMedia && root.activePlayer.canGoPrevious
-        opacity: enabled ? 1.0 : 0.4
+        bar: root.bar
+        fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+        enabled: root.canPrevious
         onClicked: root.previous()
       }
 
-      Button {
+      RaisedButton {
         iconText: root.isPlaying ? Model.glyphPause : Model.glyphPlay
         tooltipText: root.isPlaying ? strings.t("pause") : strings.t("play")
-        foreground: root.islandForeground
-        enabled: root.hasMedia && root.activePlayer.canTogglePlaying
-        opacity: enabled ? 1.0 : 0.4
+        bar: root.bar
+        fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+        enabled: root.canTogglePlaying
         onClicked: root.togglePlaying()
       }
 
-      Button {
+      RaisedButton {
         iconText: Model.glyphNext
         tooltipText: strings.t("next")
-        foreground: root.islandForeground
-        enabled: root.hasMedia && root.activePlayer.canGoNext
-        opacity: enabled ? 1.0 : 0.4
+        bar: root.bar
+        fontFamily: root.bar ? root.bar.fontFamily : Style.font.family
+        enabled: root.canNext
         onClicked: root.next()
       }
     }
 
     // The title scrolls only while it is longer than the room for it, and only while the track plays.
-    // Clicking it raises the active player. Without media it reads "nothing playing".
     Item {
-      id: scrollClip
-      width: Math.min(root.labelMaxWidth, labelText.implicitWidth)
+      id: titleBox
+      // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
+      width: Math.ceil(Math.max(volumeMetrics.width, Math.min(root.labelMaxWidth, labelText.implicitWidth)))
       height: labelText.implicitHeight
-      clip: true
       anchors.verticalCenter: parent.verticalCenter
 
-      Text {
-        id: labelText
-        textFormat: Text.PlainText
-        text: root.hasMedia ? root.label : strings.t("nothingPlaying")
-        color: root.islandForeground
-        font.family: root.bar ? root.bar.fontFamily : Style.font.family
-        font.pixelSize: Style.font.body
-        anchors.verticalCenter: parent.verticalCenter
-
-        readonly property bool needsScroll: implicitWidth > scrollClip.width
-
-        NumberAnimation on x {
-          running: labelText.needsScroll && root.isPlaying && root.visible && !Style.reduceMotion
-          onRunningChanged: if (!running) labelText.x = 0
-          loops: Animation.Infinite
-          duration: Style.duration(Math.max(6000, labelText.implicitWidth * 25))
-          from: scrollClip.width
-          to: -labelText.implicitWidth
-          easing.type: Easing.Linear
-        }
+      function triggerPress(button) {
+        if (button === Qt.LeftButton) root.popupOpen = !root.popupOpen
       }
 
-      MouseArea {
+      BarClickTarget {
+        target: titleBox
+        bar: root.bar
+      }
+
+      TextMetrics {
+        id: volumeMetrics
+        font: labelText.font
+        text: root.widestVolumeText
+      }
+
+      Item {
+        id: scrollClip
         anchors.fill: parent
-        cursorShape: root.canRaiseActivePlayer ? Qt.PointingHandCursor : Qt.ArrowCursor
-        onClicked: root.raiseActivePlayer()
-      }
-    }
-
-    // The volume reads as an icon and a percentage. The wheel steps it by 5%, and a click toggles mute.
-    Item {
-      id: volumeArea
-      width: volumeRow.implicitWidth + Style.space(8)
-      height: volumeRow.implicitHeight + Style.space(4)
-      anchors.verticalCenter: parent.verticalCenter
-
-      Row {
-        id: volumeRow
-        anchors.centerIn: parent
-        spacing: Style.space(4)
+        clip: true
+        visible: !root.showingVolume
 
         Text {
+          id: labelText
           textFormat: Text.PlainText
-          text: Model.volumeGlyph(root.volumePercent, root.muted)
+          text: root.hasMedia ? root.label : strings.t("nothingPlaying")
           color: root.islandForeground
-          font.family: root.bar ? root.bar.fontFamily : Style.font.family
-          font.pixelSize: Style.font.icon
-          anchors.verticalCenter: parent.verticalCenter
-        }
-
-        Text {
-          textFormat: Text.PlainText
-          text: I18n.formatNumber(root.volumePercent) + "%"
-          color: Qt.darker(root.islandForeground, root.muted ? 1.8 : 1.0)
           font.family: root.bar ? root.bar.fontFamily : Style.font.family
           font.pixelSize: Style.font.body
           anchors.verticalCenter: parent.verticalCenter
+
+          readonly property bool needsScroll: implicitWidth > scrollClip.width
+
+          NumberAnimation on x {
+            running: labelText.needsScroll && root.isPlaying && root.visible && !Style.reduceMotion
+            onRunningChanged: if (!running) labelText.x = 0
+            loops: Animation.Infinite
+            duration: Style.duration(Math.max(6000, labelText.implicitWidth * 25))
+            from: scrollClip.width
+            to: -labelText.implicitWidth
+            easing.type: Easing.Linear
+          }
         }
+      }
+
+      Text {
+        textFormat: Text.PlainText
+        anchors.centerIn: parent
+        visible: root.showingVolume
+        text: root.volumeText
+        color: root.islandForeground
+        font: labelText.font
       }
 
       MouseArea {
         anchors.fill: parent
-        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.toggleMute()
-        onWheel: function(wheel) {
-          if (wheel.angleDelta.y > 0) root.stepVolume(1)
-          else if (wheel.angleDelta.y < 0) root.stepVolume(-1)
-        }
+        onClicked: titleBox.triggerPress(Qt.LeftButton)
       }
+    }
+  }
+
+  IslandCard {
+    id: card
+    anchorItem: root
+    bar: root.bar
+    owner: root
+    open: root.popupOpen
+    contentWidth: card.fittedContentWidth(Style.space(400))
+    contentHeight: card.fittedContentHeight(details.implicitHeight)
+
+    MediaDetails {
+      id: details
+      width: parent.width
+      barWidget: root
+      strings: strings
+      showArt: card.visible
     }
   }
 }

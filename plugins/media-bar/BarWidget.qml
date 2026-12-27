@@ -156,7 +156,8 @@ BarWidget {
     // The title scrolls only while it is longer than the room for it, and only while the track plays.
     Item {
       id: titleBox
-      width: Math.max(volumeMetrics.width, Math.min(root.labelMaxWidth, labelText.implicitWidth))
+      // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
+      width: Math.ceil(Math.max(volumeMetrics.width, Math.min(root.labelMaxWidth, labelText.implicitWidth)))
       height: labelText.implicitHeight
       anchors.verticalCenter: parent.verticalCenter
 

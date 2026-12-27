@@ -65,9 +65,10 @@ scripts/link-plugins.sh
    icon-canvas = 26
    ```
 
-2. 端のウィジェットを有効にします。
+2. 端のウィジェットのリンクを張り、有効にします。
 
    ```bash
+   scripts/link-plugins.sh
    omarchy bar put taruroma.island-cap --section left
    ```
 

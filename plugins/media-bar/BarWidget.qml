@@ -160,6 +160,26 @@ BarWidget {
       height: labelText.implicitHeight
       anchors.verticalCenter: parent.verticalCenter
 
+      property var registeredBar: null
+
+      // The bar calls triggerPress for a click on a registered target, and shows a pointing hand only over one.
+      function triggerPress(button) {
+        if (button === Qt.LeftButton) root.popupOpen = !root.popupOpen
+      }
+
+      function syncClickRegistration() {
+        if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(titleBox)
+        registeredBar = root.bar
+        if (registeredBar && registeredBar.registerClickTarget) registeredBar.registerClickTarget(titleBox)
+      }
+
+      Connections {
+        target: root
+        function onBarChanged() { titleBox.syncClickRegistration() }
+      }
+      Component.onCompleted: syncClickRegistration()
+      Component.onDestruction: if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(titleBox)
+
       TextMetrics {
         id: volumeMetrics
         font: labelText.font
@@ -207,7 +227,7 @@ BarWidget {
       MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor
-        onClicked: root.popupOpen = !root.popupOpen
+        onClicked: titleBox.triggerPress(Qt.LeftButton)
       }
     }
   }

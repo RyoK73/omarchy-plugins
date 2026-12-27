@@ -100,9 +100,10 @@ BarWidget {
   implicitHeight: barSize
 
   IslandSurface {
-    anchors.verticalCenter: parent.verticalCenter
+    id: island
+    anchors.bottom: parent.bottom
     width: parent.width
-    height: root.barSize - Style.space(6)
+    height: root.barSize - Style.space(10)
   }
 
   WheelHandler {
@@ -115,7 +116,7 @@ BarWidget {
 
   Row {
     id: row
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.verticalCenter: island.verticalCenter
     spacing: Style.space(12)
 
     // Transport controls keep previous, play, next in every language, matching their glyphs.

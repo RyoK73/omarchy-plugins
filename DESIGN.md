@@ -38,9 +38,10 @@ px の値は、現在の設定(文字の基準サイズ12)での値です。
 | 文字の色         | `Commons.Color.popups.text`。`bar.foreground` は使いません。                  |
 | 枠線             | 2px、`Commons.Color.popups.border`(テーマの色)                                |
 | バーの高さ       | 56px(`shell.toml` の `[bar] size-horizontal`)                                 |
-| 島の高さ         | 50px(`barSize - Style.space(6)`)                                              |
+| 島の高さ         | 46px(`barSize - Style.space(10)`)                                             |
+| 島の縦位置       | バーの下端に寄せ、上下の余白を10pxずつにします(ウィンドウの隙間10pxが前提)。  |
 | 島の角丸         | 高さの半分(半円)。`Style.cornerRadius` は使いません。                         |
-| 端の余白         | 25px(半円の半径)                                                              |
+| 端の余白         | 23px(半円の半径)                                                              |
 | 要素の間隔       | 12px                                                                          |
 | 文字の大きさ     | `Style.font.body`(現在の設定では24px)                                         |
 | アイコンの大きさ | バーは22px(`Style.bar.iconSize`)                                              |

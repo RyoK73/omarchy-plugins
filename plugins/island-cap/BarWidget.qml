@@ -7,13 +7,13 @@ BarWidget {
   moduleName: "taruroma.island-cap"
 
   readonly property string edge: setting("edge", "start") === "end" ? "end" : "start"
-  readonly property real islandHeight: barSize - Style.space(6)
+  readonly property real islandHeight: barSize - Style.space(10)
 
   implicitWidth: Math.round(islandHeight / 2)
   implicitHeight: barSize
 
   IslandSurface {
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.bottom: parent.bottom
     width: parent.width
     height: root.islandHeight
     roundedSide: root.edge

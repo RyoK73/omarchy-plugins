@@ -18,7 +18,8 @@ Item {
 
   signal clicked()
 
-  property var registeredBar: null
+  // The bar shows a pointing hand over a click target unless this is false.
+  readonly property bool pressable: enabled
   // The bar's own press handler lies over its widgets and takes their presses, so it reports a held button here.
   property int heldButtons: Qt.NoButton
 
@@ -33,15 +34,10 @@ Item {
     if (enabled && button === Qt.LeftButton) clicked()
   }
 
-  function syncClickRegistration() {
-    if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(root)
-    registeredBar = bar
-    if (registeredBar && registeredBar.registerClickTarget) registeredBar.registerClickTarget(root)
+  BarClickTarget {
+    target: root
+    bar: root.bar
   }
-
-  onBarChanged: syncClickRegistration()
-  Component.onCompleted: syncClickRegistration()
-  Component.onDestruction: if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(root)
 
   implicitWidth: Style.space(34)
   implicitHeight: Style.space(34)

@@ -5,10 +5,11 @@ Omarchy シェル用のプラグイン集です。
 
 ## 構成
 
-| ディレクトリ         | プラグイン ID       | 内容                                                      |
-| -------------------- | ------------------- | --------------------------------------------------------- |
-| `plugins/media-bar/` | `taruroma.musicbar` | 前へ・再生/一時停止・次へ、曲名、音量を表示するバーです。 |
-| `scripts/`           | -                   | リポジトリ全体で使う補助スクリプトです。                  |
+| ディレクトリ           | プラグイン ID          | 内容                                                                                        |
+| ---------------------- | ---------------------- | ------------------------------------------------------------------------------------------- |
+| `plugins/media-bar/`   | `taruroma.musicbar`    | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
+| `plugins/island-cap/`  | `taruroma.island-cap`  | 島の丸い端を描くウィジェットです。                                                          |
+| `scripts/`             | -                      | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
 
@@ -49,6 +50,38 @@ scripts/link-plugins.sh
 すでにバーにあるウィジェットは、同じコマンドを実行しても動かしません。
 
 設定は `~/.config/omarchy/shell.json` に保存されます。
+
+### 島の表示の設定
+
+メディアバーは、`DESIGN.md` の寸法を前提にしています。
+
+1. `~/.config/omarchy/shell.toml` の `[bar]` を次の値にします。
+   設定しない場合、島が低くなり、ボタンがはみ出します。
+
+   ```toml
+   [bar]
+   size-horizontal = 56
+   icon-size = 22
+   icon-canvas = 26
+   ```
+
+2. 端のウィジェットを有効にします。
+
+   ```bash
+   omarchy bar put taruroma.island-cap --section left
+   ```
+
+3. `~/.config/omarchy/shell.json` の `bar.layout.left` を、次の順に書き換えます。
+   端のウィジェットは2つ置き、`edge` で左右を指定します。
+
+   ```json
+   "left": [
+     { "id": "omarchy.menu" },
+     { "id": "taruroma.island-cap", "edge": "start" },
+     { "id": "taruroma.musicbar" },
+     { "id": "taruroma.island-cap", "edge": "end" }
+   ]
+   ```
 
 ### 変更が反映されないとき
 

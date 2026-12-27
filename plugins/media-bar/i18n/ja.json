@@ -3,5 +3,6 @@
   "play": "再生",
   "pause": "一時停止",
   "next": "次の曲",
-  "nothingPlaying": "再生中なし"
+  "nothingPlaying": "再生中なし",
+  "openPlayer": "プレイヤーを開く"
 }

@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "taruroma.musicbar",
   "name": "Music Bar",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "author": "taruroma",
-  "description": "A bar widget with previous, play/pause, next, the track title and the volume.",
+  "description": "A bar widget with previous, play/pause, next and the track title, and a detail card with the volume.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
     "displayName": "Music Bar",
-    "description": "Now-playing controls, track title and volume",
+    "description": "Now-playing controls and track title, with a detail card",
     "category": "Media",
     "defaultSection": "left",
     "allowMultiple": false

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "taruroma.island-cap",
+  "name": "Island Cap",
+  "version": "0.1.0",
+  "author": "taruroma",
+  "description": "The rounded end of an island on the bar.",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Island Cap",
+    "description": "Rounded start or end of an island",
+    "category": "Appearance",
+    "defaultSection": "left",
+    "allowMultiple": true
+  }
+}

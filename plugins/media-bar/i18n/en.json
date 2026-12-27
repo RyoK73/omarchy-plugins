@@ -3,5 +3,6 @@
   "play": "Play",
   "pause": "Pause",
   "next": "Next",
-  "nothingPlaying": "Nothing playing"
+  "nothingPlaying": "Nothing playing",
+  "openPlayer": "Open player"
 }

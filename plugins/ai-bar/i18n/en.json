@@ -1,7 +1,8 @@
 {
+  "usageHeading": "Usage limits",
+  "notificationsHeading": "Notifications",
   "noNotifications": "No notifications",
   "deleteAll": "Delete all",
   "notFocusable": "Runs outside herdr, so it cannot be opened",
-  "remaining": "%1 left",
   "resetsAt": "Resets %1"
 }

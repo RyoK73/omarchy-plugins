@@ -14,6 +14,10 @@ PanelWindow {
 
   readonly property var notifications: barWidget.notifications
   readonly property string fontFamily: barWidget.fontFamily
+  readonly property int tileGap: Style.gapsOut * 2
+  readonly property int rowTitleSize: Math.round(Style.font.body * 0.83)
+  readonly property int rowTextSize: Math.round(Style.font.body * 0.75)
+  readonly property int rowNoteSize: Math.round(Style.font.body * 0.67)
 
   screen: barWidget.barScreen
   visible: barWidget.sidebarOpen
@@ -21,6 +25,11 @@ PanelWindow {
     top: true
     bottom: true
     right: true
+  }
+  margins {
+    top: sidebar.tileGap
+    right: sidebar.tileGap
+    bottom: sidebar.tileGap
   }
   implicitWidth: 400
   exclusiveZone: 400
@@ -97,8 +106,18 @@ PanelWindow {
     font.pixelSize: Style.font.body
   }
 
+  component SectionHeading: SidebarText {
+    font.bold: true
+  }
+
+  component Divider: Rectangle {
+    height: Style.space(2)
+    color: Qt.alpha(Commons.Color.popups.text, 0.4)
+  }
+
   component UsageBlock: Column {
     id: usage
+    property string icon
     property string period
     property var limit
 
@@ -112,7 +131,7 @@ PanelWindow {
 
       SidebarText {
         id: periodText
-        text: usage.period
+        text: usage.icon + " " + usage.period
         opacity: sidebar.barWidget.secondaryOpacity
       }
 
@@ -133,7 +152,7 @@ PanelWindow {
       visible: usage.limit.remainingText !== ""
       width: parent.width
       wrapMode: Text.Wrap
-      text: sidebar.strings.t("remaining").arg(usage.limit.remainingText)
+      text: sidebar.barWidget.glyphUntilReset + " " + usage.limit.remainingText
       opacity: sidebar.barWidget.secondaryOpacity
     }
 
@@ -183,6 +202,7 @@ PanelWindow {
         SidebarText {
           id: kindIcon
           anchors.verticalCenter: parent.verticalCenter
+          font.pixelSize: sidebar.rowTitleSize
           text: sidebar.kindGlyph(row.modelData.kind)
           color: row.modelData.kind === "done" ? Commons.Color.popups.text : Commons.Color.urgent
           opacity: row.canFocus ? 1 : sidebar.barWidget.secondaryOpacity
@@ -195,6 +215,8 @@ PanelWindow {
           anchors.rightMargin: Style.space(12)
           anchors.verticalCenter: parent.verticalCenter
           text: row.modelData.dirName
+          font.pixelSize: sidebar.rowTitleSize
+          font.bold: true
           elide: Text.ElideRight
           opacity: row.canFocus ? 1 : sidebar.barWidget.secondaryOpacity
         }
@@ -216,7 +238,9 @@ PanelWindow {
         SidebarText {
           visible: row.modelData.branch !== ""
           width: parent.width
-          text: row.modelData.branch
+          text: "\u{F062C} " + row.modelData.branch
+          font.pixelSize: sidebar.rowTextSize
+          opacity: row.canFocus ? sidebar.barWidget.secondaryOpacity : 1
           elide: Text.ElideRight
         }
 
@@ -224,15 +248,25 @@ PanelWindow {
           visible: row.modelData.name !== ""
           width: parent.width
           text: row.modelData.name
+          font.pixelSize: sidebar.rowTextSize
+          opacity: row.canFocus ? sidebar.barWidget.secondaryOpacity : 1
           elide: Text.ElideRight
+        }
+
+        Rectangle {
+          visible: row.modelData.summary !== ""
+          width: parent.width
+          height: 1
+          color: Qt.alpha(Commons.Color.popups.text, 0.2)
         }
 
         SidebarText {
           visible: row.modelData.summary !== ""
           width: parent.width
           text: row.modelData.summary
+          font.pixelSize: sidebar.rowTextSize
           wrapMode: Text.Wrap
-          maximumLineCount: 3
+          maximumLineCount: 6
           elide: Text.ElideRight
         }
 
@@ -240,6 +274,7 @@ PanelWindow {
           visible: !row.canFocus
           width: parent.width
           text: sidebar.strings.t("notFocusable")
+          font.pixelSize: sidebar.rowNoteSize
           wrapMode: Text.Wrap
         }
       }
@@ -252,7 +287,7 @@ PanelWindow {
   IslandSurface {
     anchors.fill: parent
     roundedSide: "both"
-    cornerRadius: Style.space(24)
+    cornerRadius: Style.cornerRadius
   }
 
   Item {
@@ -266,24 +301,36 @@ PanelWindow {
       anchors.margins: Style.space(38)
       spacing: Style.space(26)
 
+      SectionHeading {
+        text: sidebar.strings.t("usageHeading")
+      }
+
       UsageBlock {
         width: parent.width
+        icon: "\u{F0150}"
         period: "5h"
         limit: sidebar.barWidget.view.session
         opacity: sidebar.barWidget.view.opacity
       }
 
+      Divider {
+        width: parent.width
+      }
+
       UsageBlock {
         width: parent.width
+        icon: "\u{F00ED}"
         period: "7d"
         limit: sidebar.barWidget.view.weekly
         opacity: sidebar.barWidget.view.opacity
       }
 
-      Rectangle {
+      Divider {
         width: parent.width
-        height: Style.space(2)
-        color: Qt.alpha(Commons.Color.popups.text, 0.4)
+      }
+
+      SectionHeading {
+        text: sidebar.strings.t("notificationsHeading")
       }
 
       RaisedButton {
@@ -291,6 +338,7 @@ PanelWindow {
         width: parent.width
         height: Style.space(46)
         radius: Style.space(14)
+        iconText: "\u{F0A7A}"
         text: sidebar.strings.t("deleteAll")
         fontFamily: sidebar.fontFamily
         onClicked: sidebar.removeFiles(sidebar.notifications.items.map(item => item.file))

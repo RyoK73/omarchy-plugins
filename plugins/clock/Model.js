@@ -19,6 +19,7 @@ var WEEKDAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "fr
 // without one: ISO 8601 writes time on a 24-hour clock, so an AM/PM variant
 // would contradict the only thing that format is for.
 var CLOCK_FORMATS = [
+  "MM/dd ddd HH:mm",
   "dddd HH:mm",
   "dddd h:mm AP",
   "dddd HH:mm:ss",
@@ -55,7 +56,7 @@ function clockNeedsSeconds(format) {
 // A format that prints no time comes back as one run that is drawn like a time.
 function clockFormatRuns(format) {
   var text = String(format === undefined || format === null ? "" : format)
-  var tokens = /'[^']*'?|[Hh]{1,2}(?:[^A-Za-z']?mm?)?(?:[^A-Za-z']?ss?)?(?:\s*(?:AP|ap|A|a))?/g
+  var tokens = /'[^']*'?|(?:(?:AP|ap|A|a)\s*)?[Hh]{1,2}(?:[^A-Za-z']?mm?)?(?:[^A-Za-z']?ss?)?(?:\s*(?:AP|ap|A|a))?/g
   var match
   while ((match = tokens.exec(text)) !== null) {
     if (match[0].charAt(0) === "'") continue

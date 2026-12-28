@@ -78,8 +78,12 @@ BarWidget {
   // The watch misses a file that did not exist or that an update replaced, so the widget reloads it after each update.
   Process {
     id: updateProcess
-    command: ["omarchy-agent-usage-update", "claude"]
-    onExited: usageFile.reload()
+    // Each monitor runs its own widget, so flock serializes the runs against the rate-limited endpoint and lets the later run reuse the fresh cache.
+    command: ["flock", (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/taruroma.aibar.lock", "omarchy-agent-usage-update", "claude"]
+    onExited: function(exitCode) {
+      if (exitCode !== 0) console.warn("taruroma.aibar: the usage update exited with code " + exitCode)
+      usageFile.reload()
+    }
   }
 
   Timer {

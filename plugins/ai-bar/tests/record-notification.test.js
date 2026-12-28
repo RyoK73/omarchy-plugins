@@ -111,6 +111,15 @@ test("通知を記録するとき、所有者だけが読める権限で保存�
   assert.equal(fs.statSync(box.stateFile).mode & 0o777, 0o600)
 })
 
+test("保存先を作れないとき、何も書かず、終了コード0になる", (t) => {
+  const box = sandbox(t)
+  fs.writeFileSync(path.join(box.env.XDG_STATE_HOME, "taruroma-aibar"), "")
+  const before = box.entries()
+  box.run(box.stop("終わりました。"))
+
+  assert.deepEqual(box.entries(), before)
+})
+
 test("XDG_STATE_HOMEがないとき、HOMEの.local/stateの下に記録する", (t) => {
   const box = sandbox(t)
   box.run(box.stop("終わりました。"), { XDG_STATE_HOME: undefined })

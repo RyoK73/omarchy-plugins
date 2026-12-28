@@ -83,7 +83,5 @@ process.stdin.on("error", () => {})
 process.stdin.on("end", () => {
   try {
     record(JSON.parse(Buffer.concat(chunks).toString("utf8")))
-  } catch {
-    process.exitCode = 0
-  }
+  } catch {}
 })

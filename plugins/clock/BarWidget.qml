@@ -245,6 +245,38 @@ BarWidget {
           renderType: Text.NativeRendering
         }
       }
+
+      Rectangle {
+        id: dial
+        anchors.verticalCenter: parent ? parent.top : undefined
+        anchors.verticalCenterOffset: timeMetrics.ascent - timeFigure.tightBoundingRect.height / 2
+        width: Style.space(30)
+        height: width
+        radius: width / 2
+        color: "transparent"
+        border.width: Style.space(2)
+        border.color: button.foreground
+
+        Repeater {
+          model: [
+            { angle: (root.displayDate.getHours() % 12) * 30 + root.displayDate.getMinutes() * 0.5, reach: 0.27, thickness: Style.space(3) },
+            { angle: root.displayDate.getMinutes() * 6, reach: 0.4,thickness: Style.space(2) }
+          ]
+
+          Rectangle {
+            required property var modelData
+            x: (dial.width - width) / 2
+            y: dial.height / 2 - height
+            width: modelData.thickness
+            height: dial.height * modelData.reach
+            radius: width / 2
+            color: button.foreground
+            transformOrigin: Item.Bottom
+            rotation: modelData.angle
+            antialiasing: true
+          }
+        }
+      }
     }
 
     Column {

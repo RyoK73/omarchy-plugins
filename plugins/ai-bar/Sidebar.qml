@@ -18,6 +18,9 @@ PanelWindow {
   readonly property int rowTitleSize: Math.round(Style.font.body * 0.83)
   readonly property int rowTextSize: Math.round(Style.font.body * 0.75)
   readonly property int rowNoteSize: Math.round(Style.font.body * 0.67)
+  readonly property color doneColor: "#32d74b"
+  // Eight text lines hold the branch, the session name and six summary lines, and the rest holds the title, the gaps and the padding.
+  readonly property int rowHeight: Style.space(90) + Math.ceil(rowTextMetrics.height) * 8
 
   screen: barWidget.barScreen
   visible: barWidget.sidebarOpen
@@ -40,6 +43,16 @@ PanelWindow {
     if (kind === "waiting") return "\u{F02D7}"
     if (kind === "error") return "\u{F0028}"
     return "\u{F05E0}"
+  }
+
+  function kindColor(kind) {
+    return kind === "done" ? doneColor : Commons.Color.urgent
+  }
+
+  FontMetrics {
+    id: rowTextMetrics
+    font.family: sidebar.fontFamily
+    font.pixelSize: sidebar.rowTextSize
   }
 
   function removeFiles(files) {
@@ -172,13 +185,15 @@ PanelWindow {
 
     readonly property bool canFocus: modelData.canFocus
 
-    height: rowContent.implicitHeight + Style.space(24)
+    readonly property color kindColor: sidebar.kindColor(modelData.kind)
+
+    height: sidebar.rowHeight
     radius: Style.space(14)
     color: canFocus && rowMouse.containsMouse
       ? Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent)
       : "transparent"
-    border.width: 1
-    border.color: Qt.alpha(Commons.Color.popups.text, 0.2)
+    border.width: Style.space(2)
+    border.color: kindColor
 
     MouseArea {
       id: rowMouse
@@ -188,14 +203,12 @@ PanelWindow {
       onClicked: sidebar.openNotification(row.modelData)
     }
 
-    Column {
-      id: rowContent
-      x: Style.space(12)
-      y: Style.space(12)
-      width: parent.width - Style.space(24)
-      spacing: Style.space(8)
+    Item {
+      anchors.fill: parent
+      anchors.margins: Style.space(12)
 
       Item {
+        id: titleBar
         width: parent.width
         height: deleteButton.height
 
@@ -204,8 +217,7 @@ PanelWindow {
           anchors.verticalCenter: parent.verticalCenter
           font.pixelSize: sidebar.rowTitleSize
           text: sidebar.kindGlyph(row.modelData.kind)
-          color: row.modelData.kind === "done" ? Commons.Color.popups.text : Commons.Color.urgent
-          opacity: row.canFocus ? 1 : sidebar.barWidget.secondaryOpacity
+          color: row.kindColor
         }
 
         SidebarText {
@@ -231,6 +243,9 @@ PanelWindow {
       }
 
       Column {
+        id: details
+        anchors.top: titleBar.bottom
+        anchors.topMargin: Style.space(8)
         width: parent.width
         spacing: Style.space(8)
         opacity: row.canFocus ? 1 : sidebar.barWidget.secondaryOpacity
@@ -259,24 +274,29 @@ PanelWindow {
           height: 1
           color: Qt.alpha(Commons.Color.popups.text, 0.2)
         }
+      }
 
-        SidebarText {
-          visible: row.modelData.summary !== ""
-          width: parent.width
-          text: row.modelData.summary
-          font.pixelSize: sidebar.rowTextSize
-          wrapMode: Text.Wrap
-          maximumLineCount: 6
-          elide: Text.ElideRight
-        }
+      SidebarText {
+        anchors.top: details.bottom
+        anchors.topMargin: Style.space(8)
+        anchors.bottom: note.visible ? note.top : parent.bottom
+        width: parent.width
+        text: row.modelData.summary
+        font.pixelSize: sidebar.rowTextSize
+        wrapMode: Text.Wrap
+        elide: Text.ElideRight
+        opacity: details.opacity
+      }
 
-        SidebarText {
-          visible: !row.canFocus
-          width: parent.width
-          text: sidebar.strings.t("notFocusable")
-          font.pixelSize: sidebar.rowNoteSize
-          wrapMode: Text.Wrap
-        }
+      SidebarText {
+        id: note
+        visible: !row.canFocus
+        anchors.bottom: parent.bottom
+        width: parent.width
+        text: sidebar.strings.t("notFocusable")
+        font.pixelSize: sidebar.rowNoteSize
+        wrapMode: Text.Wrap
+        opacity: details.opacity
       }
     }
   }

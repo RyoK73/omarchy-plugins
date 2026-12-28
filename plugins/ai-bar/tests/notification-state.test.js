@@ -29,11 +29,11 @@ test("PermissionRequestのとき、waitingを記録し、要約はツール名�
   }
 })
 
-test("AskUserQuestionのPermissionRequestのとき、waitingを記録し、要約に質問文が含まれる", () => {
+test("AskUserQuestionのPermissionRequestのとき、waitingを記録し、要約は質問文になる", () => {
   const result = decide(hook("PermissionRequest", askUserQuestion), null)
   assert.equal(result.action, "write")
   assert.equal(result.kind, "waiting")
-  assert.ok(result.summary.includes(question), result.summary)
+  assert.equal(result.summary, question)
 })
 
 test("PreToolUseのAskUserQuestionのとき、waitingを記録し、要約は質問文になる", () => {

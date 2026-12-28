@@ -130,7 +130,7 @@ BarWidget {
   }
 
   implicitWidth: button.implicitWidth
-  implicitHeight: button.implicitHeight
+  implicitHeight: vertical ? button.implicitHeight : barSize
 
   onBarChanged: injectPanel()
   onSettingsChanged: injectPanel()

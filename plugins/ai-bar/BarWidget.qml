@@ -11,6 +11,7 @@ BarWidget {
   moduleName: "taruroma.aibar"
 
   readonly property string glyphRobot: "\u{F06A9}"
+  readonly property string glyphUntilReset: "\u{F051F}"
   readonly property real secondaryOpacity: 0.6
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"
@@ -66,7 +67,7 @@ BarWidget {
 
       IslandText {
         visible: readout.limit.remainingText !== ""
-        text: " · " + readout.limit.remainingText
+        text: " " + root.glyphUntilReset + " " + readout.limit.remainingText
         opacity: root.secondaryOpacity
         font.family: readout.fontFamily
       }

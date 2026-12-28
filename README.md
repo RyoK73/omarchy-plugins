@@ -10,6 +10,9 @@ Omarchy シェル用のプラグイン集です。
 | `plugins/media-bar/`  | `taruroma.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
 | `plugins/island-cap/` | `taruroma.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
 | `plugins/ai-bar/`     | `taruroma.aibar`      | Claude Code の利用率と通知の件数を表示するバーです。クリックで通知のサイドバーを開きます。  |
+| `plugins/clock/`      | `taruroma.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
+| `plugins/indicators/` | `taruroma.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
+| `plugins/workspaces/` | `taruroma.workspaces` | ワークスペース番号です。組み込みの `omarchy.workspaces` の複製です。                        |
 | `scripts/`            | -                     | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
@@ -114,6 +117,57 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
      { "id": "taruroma.island-cap", "edge": "end" }
    ]
    ```
+
+### 中央の島とワークスペースの島の配置
+
+ワークスペースの島を、中央の島のすぐ左に置きます。
+先に「島の表示の設定」の手順1と2を行います。
+
+1. リンクを張り、3つのウィジェットを有効にします。
+
+   ```bash
+   scripts/link-plugins.sh
+   omarchy bar put taruroma.workspaces --section centerBegin
+   omarchy bar put taruroma.indicators --section centerBegin
+   omarchy bar put taruroma.clock --section center
+   ```
+
+2. `~/.config/omarchy/shell.json` の `bar.layout` の3区画を、次の順に書き換えます。
+   `centerEnd` は `cap(end)` を先頭に足し、残りの項目はそのまま残します。
+   `omarchy.indicators`、`omarchy.clock`、`tornikegomareli.spaces` は削除します。
+
+   ```json
+   "centerBegin": [
+     { "id": "taruroma.island-cap", "edge": "start" },
+     { "id": "taruroma.workspaces" },
+     { "id": "taruroma.island-cap", "edge": "end" },
+     { "id": "omarchy.spacer" },
+     { "id": "taruroma.island-cap", "edge": "start" },
+     { "id": "taruroma.indicators" }
+   ],
+   "center": [
+     { "id": "taruroma.clock", "format": "MM/dd ddd HH:mm" }
+   ],
+   "centerEnd": [
+     { "id": "taruroma.island-cap", "edge": "end" }
+   ]
+   ```
+
+3. `tornikegomareli.spaces` を削除します。
+
+   ```bash
+   omarchy plugin remove tornikegomareli.spaces
+   ```
+
+複製したウィジェットには、Omarchy 本体の更新が自動では反映されません。
+
+Omarchy のメニューの時計の書式の項目は、`taruroma.clock` には効きません。
+書式は、時計の右クリックか `shell.json` の `format` で変えます。
+
+`taruroma.indicators` が表示するのは、パスワードなし sudo の警告、パスワードなしログインの警告、画面録画、リマインダーです。
+通知停止、ナイトライト、スリープ抑止、リモート接続は削除しています。
+複製したプラグインは、これらの状態を取得できないためです。
+通知停止、ナイトライト、スリープ抑止の切り替えは、Omarchy のメニューから行います。
 
 ### AI バーの通知の記録
 

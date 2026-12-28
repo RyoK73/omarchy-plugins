@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// plugins/ai-bar, plugins/island-cap and plugins/media-bar each hold an identical copy, because each plugin is linked on its own.
+// Every plugin that draws an island holds an identical copy, because each plugin is linked on its own.
 Item {
   id: root
 

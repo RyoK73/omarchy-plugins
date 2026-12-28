@@ -185,9 +185,9 @@ BarWidget {
     labelVisible: false
     hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
     // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
-    fixedWidth: root.vertical ? -1 : Math.ceil(labelRow.implicitWidth + scaledHorizontalMargin * 2)
+    // The island caps already pad both ends by their radius, so the label adds no margin of its own.
+    fixedWidth: root.vertical ? -1 : Math.ceil(labelRow.implicitWidth)
     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : root.islandHeight
-    horizontalMargin: 8.75
     verticalPadding: 8.75
     tooltipText: I18n.t("clock.toggleFormat")
     // The clock is text to read, not an icon to press, so a click never
@@ -224,7 +224,7 @@ BarWidget {
       id: labelRow
       visible: !root.vertical
       anchors.centerIn: parent
-      spacing: Style.space(8)
+      spacing: Math.round(root.islandHeight / 2)
 
       // A shared baseline makes the smaller date look low, so it is raised until its figures center on the time's figures.
       readonly property real dateLift: (timeFigure.tightBoundingRect.height - dateFigure.tightBoundingRect.height) / 2

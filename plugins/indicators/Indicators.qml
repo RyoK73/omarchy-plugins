@@ -207,7 +207,9 @@ BarWidget {
   // below); its wrapper keeps the stock sizing expressions, so the root's
   // implicit size still follows the blocks synchronously rather than waiting
   // on a positioner's polish.
-  implicitWidth: orientationLoader.item ? orientationLoader.item.implicitWidth : 0
+  readonly property real contentWidth: orientationLoader.item ? orientationLoader.item.implicitWidth : 0
+  // Shown icons keep their distance from the clock, which adds no margin of its own.
+  implicitWidth: contentWidth + (!vertical && contentWidth > 0 ? Style.space(20) : 0)
   implicitHeight: orientationLoader.item ? orientationLoader.item.implicitHeight : 0
 
   ShellIpc {

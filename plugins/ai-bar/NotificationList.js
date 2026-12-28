@@ -133,7 +133,7 @@ function isHerdrClient(process) {
   if (process.command !== "herdr" || process.tty === "?") return false
   var subcommand = process.args
     .replace(/^\S+\s*/, "")
-    .replace(/^(?:(?:--(?:session|machine|remote)\s+\S+|-\S+)(?:\s+|$))*/, "")
+    .replace(/^(?:(?:--(?:session|machine|remote|remote-keybindings)\s+\S+|-\S+)(?:\s+|$))*/, "")
   return subcommand === "" || /^session\s+attach(\s|$)/.test(subcommand)
 }
 

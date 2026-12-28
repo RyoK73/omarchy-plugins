@@ -71,6 +71,16 @@ PanelWindow {
       running = true
     }
 
+    property Timer timeout: Timer {
+      interval: 3000
+      running: runner.running
+      onTriggered: {
+        console.warn("taruroma.aibar: " + runner.command[0] + " timed out")
+        runner.successHandler = null
+        runner.signal(9)
+      }
+    }
+
     stdout: StdioCollector { id: output }
     onExited: function(exitCode) {
       const handler = runner.successHandler
@@ -113,19 +123,10 @@ PanelWindow {
       }
     }
 
-    Rectangle {
+    UsageBar {
       width: parent.width
-      height: Style.space(8)
-      radius: height / 2
-      color: Qt.alpha(Commons.Color.popups.text, 0.2)
-
-      Rectangle {
-        visible: usage.limit.fill > 0
-        width: Math.max(height, parent.width * usage.limit.fill)
-        height: parent.height
-        radius: parent.radius
-        color: usage.valueColor
-      }
+      fill: usage.limit.fill
+      fillColor: usage.valueColor
     }
 
     SidebarText {
@@ -248,12 +249,14 @@ PanelWindow {
   CommandRunner { id: focusRunner }
   CommandRunner { id: removeRunner }
 
-  Rectangle {
+  IslandSurface {
     anchors.fill: parent
-    color: Commons.Color.popups.background
-    border.width: Style.space(2)
-    border.color: Commons.Color.popups.border
-    radius: Style.space(24)
+    roundedSide: "both"
+    cornerRadius: Style.space(24)
+  }
+
+  Item {
+    anchors.fill: parent
 
     Column {
       id: header

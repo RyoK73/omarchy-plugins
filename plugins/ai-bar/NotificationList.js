@@ -35,7 +35,7 @@ function focusAgentCommand(paneId) {
 }
 
 function processListCommand() {
-  return ["ps", "-eo", "pid=,ppid=,tty=,comm="]
+  return ["ps", "-eo", "pid=,ppid=,tty=,comm=,args="]
 }
 
 function clientListCommand() {
@@ -123,20 +123,26 @@ function rowClickAction(item, agentListText) {
 function parseProcesses(psText) {
   var processes = {}
   String(psText || "").split("\n").forEach(function(line) {
-    var match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*?)\s*$/.exec(line)
-    if (match) processes[match[1]] = { pid: Number(match[1]), parent: Number(match[2]), tty: match[3], command: match[4] }
+    var match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(\S+)(?:\s+(.*?))?\s*$/.exec(line)
+    if (match) processes[match[1]] = { pid: Number(match[1]), parent: Number(match[2]), tty: match[3], command: match[4], args: match[5] || "" }
   })
   return processes
+}
+
+function isHerdrClient(process) {
+  if (process.command !== "herdr" || process.tty === "?") return false
+  var options = process.args.replace(/^\S+\s*/, "")
+  return options === "" || options.charAt(0) === "-" || /^session\s+attach(\s|$)/.test(options)
 }
 
 function terminalWindowAddress(psText, clientsText) {
   var clients = parseJson(clientsText)
   if (!Array.isArray(clients)) return ""
   var processes = parseProcesses(psText)
-  // The herdr server has no terminal, so only a herdr process with a tty is a client on the screen.
+  // The herdr server has no terminal, and herdr CLI commands share its process name, so the tty and the arguments identify a client.
   var herdrClients = Object.keys(processes)
     .map(function(pid) { return processes[pid] })
-    .filter(function(process) { return process.command === "herdr" && process.tty !== "?" })
+    .filter(isHerdrClient)
 
   for (var i = 0; i < herdrClients.length; i++) {
     var visited = {}

@@ -128,20 +128,11 @@ BarWidget {
       font.family: readout.fontFamily
     }
 
-    Rectangle {
+    UsageBar {
       width: Style.space(64)
-      height: Style.space(8)
-      radius: height / 2
-      color: Qt.alpha(Commons.Color.popups.text, 0.2)
+      fill: readout.limit.fill
+      fillColor: readout.valueColor
       anchors.verticalCenter: parent.verticalCenter
-
-      Rectangle {
-        visible: readout.limit.fill > 0
-        width: Math.max(height, parent.width * readout.limit.fill)
-        height: parent.height
-        radius: parent.radius
-        color: readout.valueColor
-      }
     }
 
     Row {

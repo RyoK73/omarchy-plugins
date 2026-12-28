@@ -5,6 +5,7 @@ import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
+import "NotificationList.js" as NotificationList
 
 BarWidget {
   id: root
@@ -20,10 +21,95 @@ BarWidget {
   property real nowMs: Date.now()
   readonly property var view: Model.usageView(usageText, nowMs)
 
+  readonly property string glyphBell: "\u{F009A}"
+  readonly property string stateDir: stateHome + "/taruroma-aibar"
+  readonly property string sidebarStatePath: stateDir + "/sidebar.json"
+
+  property string notificationText: ""
+  property bool notificationTextOutdated: false
+  readonly property var notifications: NotificationList.listView(notificationText)
+
+  property var savedSidebar: null
+  readonly property var barScreen: QsWindow.window ? QsWindow.window.screen : null
+  readonly property string screenName: barScreen ? barScreen.name : ""
+  readonly property var connectedScreenNames: {
+    const names = []
+    for (let i = 0; i < Quickshell.screens.length; i++) names.push(Quickshell.screens[i].name)
+    return names
+  }
+  readonly property bool sidebarOpen: screenName !== ""
+    && NotificationList.openScreen(savedSidebar, connectedScreenNames) === screenName
+
+  function toggleSidebar() {
+    if (screenName === "" || sidebarWriter.running) return
+    const text = NotificationList.clickBar(savedSidebar, screenName, connectedScreenNames)
+    sidebarWriter.command = NotificationList.writeSidebarCommand(stateDir, sidebarStatePath, text)
+    sidebarWriter.running = true
+  }
+
+  function reloadSidebarState() {
+    sidebarStateFile.reload()
+  }
+
+  function reloadNotifications() {
+    if (notificationReader.running) notificationTextOutdated = true
+    else notificationReader.running = true
+  }
+
+  Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
+
+  FileView {
+    id: sidebarStateFile
+    path: root.sidebarStatePath
+    printErrors: false
+    onLoaded: root.savedSidebar = text()
+    onLoadFailed: root.savedSidebar = null
+  }
+
+  Process {
+    id: sidebarWriter
+    onExited: function(exitCode) {
+      if (exitCode !== 0) console.warn("taruroma.aibar: saving the sidebar state exited with code " + exitCode)
+      else root.broadcast("reloadSidebarState")
+    }
+  }
+
+  Process {
+    id: notificationReader
+    command: NotificationList.readCommand(root.stateDir + "/sessions")
+    stdout: StdioCollector { id: notificationOutput }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) console.warn("taruroma.aibar: reading the notifications exited with code " + exitCode)
+      else root.notificationText = notificationOutput.text
+      if (!root.notificationTextOutdated) return
+      root.notificationTextOutdated = false
+      Qt.callLater(root.reloadNotifications)
+    }
+  }
+
+  Timer {
+    interval: 2000
+    running: true
+    repeat: true
+    triggeredOnStart: true
+    onTriggered: root.reloadNotifications()
+  }
+
+  Sidebar {
+    barWidget: root
+    strings: strings
+  }
+
   component IslandText: Text {
     textFormat: Text.PlainText
     color: Commons.Color.popups.text
     font.pixelSize: Style.font.body
+  }
+
+  component BarSeparator: Rectangle {
+    width: Style.space(2)
+    height: Style.space(24)
+    color: Qt.alpha(Commons.Color.popups.text, 0.4)
   }
 
   component LimitReadout: Row {
@@ -42,20 +128,11 @@ BarWidget {
       font.family: readout.fontFamily
     }
 
-    Rectangle {
+    UsageBar {
       width: Style.space(64)
-      height: Style.space(8)
-      radius: height / 2
-      color: Qt.alpha(Commons.Color.popups.text, 0.2)
+      fill: readout.limit.fill
+      fillColor: readout.valueColor
       anchors.verticalCenter: parent.verticalCenter
-
-      Rectangle {
-        visible: readout.limit.fill > 0
-        width: Math.max(height, parent.width * readout.limit.fill)
-        height: parent.height
-        radius: parent.radius
-        color: readout.valueColor
-      }
     }
 
     Row {
@@ -128,34 +205,69 @@ BarWidget {
     id: row
     anchors.verticalCenter: island.verticalCenter
     spacing: Style.space(12)
-    opacity: root.view.opacity
+
+    Row {
+      spacing: Style.space(12)
+      opacity: root.view.opacity
+      anchors.verticalCenter: parent.verticalCenter
+
+      IslandText {
+        text: root.glyphRobot
+        font.family: root.fontFamily
+        font.pixelSize: Style.bar.iconSize
+        anchors.verticalCenter: parent.verticalCenter
+      }
+
+      LimitReadout {
+        period: "5h"
+        limit: root.view.session
+        fontFamily: root.fontFamily
+        anchors.verticalCenter: parent.verticalCenter
+      }
+
+      BarSeparator {
+        anchors.verticalCenter: parent.verticalCenter
+      }
+
+      LimitReadout {
+        period: "7d"
+        limit: root.view.weekly
+        fontFamily: root.fontFamily
+        anchors.verticalCenter: parent.verticalCenter
+      }
+    }
+
+    BarSeparator {
+      visible: !root.notifications.isEmpty
+      anchors.verticalCenter: parent.verticalCenter
+    }
 
     IslandText {
-      text: root.glyphRobot
+      visible: !root.notifications.isEmpty
+      text: root.glyphBell + " " + root.notifications.countText
+      color: root.notifications.countWarning ? Commons.Color.urgent : Commons.Color.popups.text
       font.family: root.fontFamily
-      font.pixelSize: Style.bar.iconSize
       anchors.verticalCenter: parent.verticalCenter
     }
+  }
 
-    LimitReadout {
-      period: "5h"
-      limit: root.view.session
-      fontFamily: root.fontFamily
-      anchors.verticalCenter: parent.verticalCenter
+  Item {
+    id: clickArea
+    anchors.fill: parent
+
+    function triggerPress(button) {
+      if (button === Qt.LeftButton) root.toggleSidebar()
     }
 
-    Rectangle {
-      width: Style.space(2)
-      height: Style.space(24)
-      color: Qt.alpha(Commons.Color.popups.text, 0.4)
-      anchors.verticalCenter: parent.verticalCenter
+    BarClickTarget {
+      target: clickArea
+      bar: root.bar
     }
 
-    LimitReadout {
-      period: "7d"
-      limit: root.view.weekly
-      fontFamily: root.fontFamily
-      anchors.verticalCenter: parent.verticalCenter
+    MouseArea {
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: clickArea.triggerPress(Qt.LeftButton)
     }
   }
 }

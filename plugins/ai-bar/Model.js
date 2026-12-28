@@ -31,7 +31,7 @@ function formatRemaining(ms) {
 }
 
 function limitView(limit, nowMs) {
-  var unknown = { percentText: "--", fill: 0, remainingText: "", warning: false }
+  var unknown = { percentText: "--", fill: 0, remainingText: "", resetMs: null, warning: false }
   if (!limit || !Number.isFinite(limit.percent)) return unknown
 
   var resetMs = Date.parse(limit.resetsAt)
@@ -43,6 +43,7 @@ function limitView(limit, nowMs) {
     percentText: percent + "%",
     fill: Math.max(0, Math.min(1, limit.percent)),
     remainingText: Number.isNaN(resetMs) ? "" : formatRemaining(resetMs - nowMs),
+    resetMs: Number.isNaN(resetMs) ? null : resetMs,
     warning: percent >= warningPercent
   }
 }

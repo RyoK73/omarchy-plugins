@@ -77,7 +77,8 @@ BarWidget {
     return date.toLocaleString(root.formatLocale, (format || activeFormat).replace(/ww/g, week))
   }
 
-  readonly property var labelRuns: Model.clockFormatRuns(activeFormat)
+  // The time comes before the date, whichever order the format writes them in.
+  readonly property var labelRuns: Model.clockFormatRuns(activeFormat).sort(function(left, right) { return right.prominent - left.prominent })
   readonly property int timeFontSize: Math.round(Style.font.body * 7 / 6)
   readonly property int dateFontSize: Math.round(Style.font.body * 0.75)
   readonly property real islandHeight: barSize - Style.space(10)
@@ -228,24 +229,6 @@ BarWidget {
       // A shared baseline makes the smaller date look low, so it is raised until its figures center on the time's figures.
       readonly property real dateLift: (timeFigure.tightBoundingRect.height - dateFigure.tightBoundingRect.height) / 2
 
-      Repeater {
-        model: root.labelRuns
-
-        Text {
-          required property var modelData
-          anchors.baseline: parent ? parent.top : undefined
-          anchors.baselineOffset: timeMetrics.ascent - (modelData.prominent ? 0 : labelRow.dateLift)
-          textFormat: Text.PlainText
-          text: root.formatted(root.displayDate, modelData.format)
-          color: button.foreground
-          opacity: modelData.prominent ? 1 : 0.65
-          font.family: button.fontFamily
-          font.pixelSize: modelData.prominent ? root.timeFontSize : root.dateFontSize
-          font.bold: modelData.prominent
-          renderType: Text.NativeRendering
-        }
-      }
-
       Rectangle {
         id: dial
         anchors.verticalCenter: parent ? parent.top : undefined
@@ -275,6 +258,24 @@ BarWidget {
             rotation: modelData.angle
             antialiasing: true
           }
+        }
+      }
+
+      Repeater {
+        model: root.labelRuns
+
+        Text {
+          required property var modelData
+          anchors.baseline: parent ? parent.top : undefined
+          anchors.baselineOffset: timeMetrics.ascent - (modelData.prominent ? 0 : labelRow.dateLift)
+          textFormat: Text.PlainText
+          text: root.formatted(root.displayDate, modelData.format)
+          color: button.foreground
+          opacity: modelData.prominent ? 1 : 0.65
+          font.family: button.fontFamily
+          font.pixelSize: modelData.prominent ? root.timeFontSize : root.dateFontSize
+          font.bold: modelData.prominent
+          renderType: Text.NativeRendering
         }
       }
     }

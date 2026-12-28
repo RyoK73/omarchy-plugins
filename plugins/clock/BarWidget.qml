@@ -206,11 +206,27 @@ BarWidget {
       font.bold: true
     }
 
+    TextMetrics {
+      id: timeFigure
+      font: timeMetrics.font
+      text: "0"
+    }
+
+    TextMetrics {
+      id: dateFigure
+      font.family: button.fontFamily
+      font.pixelSize: root.dateFontSize
+      text: "0"
+    }
+
     Row {
       id: labelRow
       visible: !root.vertical
       anchors.centerIn: parent
       spacing: Style.space(8)
+
+      // A shared baseline makes the smaller date look low, so it is raised until its figures center on the time's figures.
+      readonly property real dateLift: (timeFigure.tightBoundingRect.height - dateFigure.tightBoundingRect.height) / 2
 
       Repeater {
         model: root.labelRuns
@@ -218,7 +234,7 @@ BarWidget {
         Text {
           required property var modelData
           anchors.baseline: parent ? parent.top : undefined
-          anchors.baselineOffset: timeMetrics.ascent
+          anchors.baselineOffset: timeMetrics.ascent - (modelData.prominent ? 0 : labelRow.dateLift)
           textFormat: Text.PlainText
           text: root.formatted(root.displayDate, modelData.format)
           color: button.foreground

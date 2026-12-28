@@ -130,17 +130,10 @@ BarWidget {
     if (target !== ids[index]) root.focusWorkspace(target)
   }
 
-  // The workspace each monitor shows carries its layout: a square tiles, a
-  // circle scrolls, and a triangle floats. Clicking it cycles to the next one,
-  // as Super + L does.
+  // The workspace each monitor shows carries its layout. Clicking it cycles to
+  // the next one, as Super + L does.
   property string activeMode: "dwindle"
   property bool modeStale: false
-
-  function modeGlyph(mode) {
-    if (mode === "scrolling") return "󰝥"
-    if (mode === "floating") return "󰔶"
-    return "󱓻"
-  }
 
   // A layout only changes through the layout commands, which ask for a refresh,
   // or a config reload, so each workspace's mode is read once and cached rather
@@ -284,7 +277,8 @@ BarWidget {
         bar: root.bar
         // The island is dark, while the bar's own text color follows the wallpaper behind a clear bar.
         foreground: Commons.Color.popups.text
-        text: shown ? root.modeGlyph(root.activeMode) : (slot === root.slots ? "0" : String(slot))
+        text: slot === root.slots ? "0" : String(slot)
+        labelVisible: !shown
         opacity: occupied || shown ? 1 : 0.5
         horizontalMargin: 6
         verticalPadding: 6
@@ -295,6 +289,31 @@ BarWidget {
           else root.focusWorkspace(modelData)
         }
         onWheelMoved: function(delta) { root.scrollWorkspaces(delta) }
+
+        // The badge around the current number shows the layout: a rounded square tiles, a circle scrolls, and an outline floats.
+        Rectangle {
+          readonly property bool floating: root.activeMode === "floating"
+
+          visible: parent.shown
+          anchors.centerIn: parent
+          width: Style.space(22)
+          height: width
+          radius: root.activeMode === "scrolling" ? height / 2 : Style.space(6)
+          color: floating ? "transparent" : Commons.Color.popups.text
+          border.color: Commons.Color.popups.text
+          border.width: Style.space(2)
+
+          Text {
+            anchors.centerIn: parent
+            textFormat: Text.PlainText
+            text: parent.parent.text
+            color: parent.floating ? Commons.Color.popups.text : Commons.Color.popups.background
+            font.family: parent.parent.fontFamily
+            font.pixelSize: Math.round(Style.font.body * 0.8)
+            font.bold: true
+            renderType: Text.NativeRendering
+          }
+        }
       }
     }
   }

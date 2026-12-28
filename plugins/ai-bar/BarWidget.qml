@@ -11,6 +11,7 @@ BarWidget {
   moduleName: "taruroma.aibar"
 
   readonly property string glyphRobot: "\u{F06A9}"
+  readonly property real secondaryOpacity: 0.6
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state"
 
@@ -30,21 +31,30 @@ BarWidget {
     property var limit
     property string fontFamily
 
-    readonly property int segmentCount: 4
-    readonly property int filledCount: Math.round(limit.fill * segmentCount)
     readonly property color valueColor: limit.warning ? Commons.Color.urgent : Commons.Color.popups.text
 
     spacing: Style.space(12)
 
     IslandText {
       text: readout.period
+      opacity: root.secondaryOpacity
       font.family: readout.fontFamily
     }
 
-    IslandText {
-      text: "\u25B0".repeat(readout.filledCount) + "\u25B1".repeat(readout.segmentCount - readout.filledCount)
-      color: readout.valueColor
-      font.family: readout.fontFamily
+    Rectangle {
+      width: Style.space(64)
+      height: Style.space(8)
+      radius: height / 2
+      color: Qt.alpha(Commons.Color.popups.text, 0.2)
+      anchors.verticalCenter: parent.verticalCenter
+
+      Rectangle {
+        visible: readout.limit.fill > 0
+        width: Math.max(height, parent.width * readout.limit.fill)
+        height: parent.height
+        radius: parent.radius
+        color: readout.valueColor
+      }
     }
 
     Row {
@@ -57,6 +67,7 @@ BarWidget {
       IslandText {
         visible: readout.limit.remainingText !== ""
         text: " · " + readout.limit.remainingText
+        opacity: root.secondaryOpacity
         font.family: readout.fontFamily
       }
     }
@@ -129,6 +140,13 @@ BarWidget {
       period: "5h"
       limit: root.view.session
       fontFamily: root.fontFamily
+      anchors.verticalCenter: parent.verticalCenter
+    }
+
+    Rectangle {
+      width: Style.space(2)
+      height: Style.space(24)
+      color: Qt.alpha(Commons.Color.popups.text, 0.4)
       anchors.verticalCenter: parent.verticalCenter
     }
 

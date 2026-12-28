@@ -9,7 +9,7 @@ Omarchy シェル用のプラグイン集です。
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
 | `plugins/media-bar/`  | `taruroma.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
 | `plugins/island-cap/` | `taruroma.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
-| `plugins/ai-bar/`     | `taruroma.aibar`      | Claude Code の利用率と、リセットまでの残り時間を表示するバーです。                          |
+| `plugins/ai-bar/`     | `taruroma.aibar`      | Claude Code の利用率と、リセットまでの残り時間を表示するバーです。通知も記録します。        |
 | `scripts/`            | -                     | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
@@ -112,6 +112,128 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
      { "id": "taruroma.aibar" },
      { "id": "taruroma.island-cap", "edge": "end" }
    ]
+   ```
+
+### AI バーの通知の記録
+
+AI バーの hook は、対応待ち、完了、エラーになった Claude Code のセッションを記録します。
+記録先は `~/.local/state/taruroma-aibar/sessions/<session_id>.json` です。
+環境変数 `XDG_STATE_HOME` がある場合は、`$XDG_STATE_HOME/taruroma-aibar/sessions/` の下に記録します。
+通知は1セッションにつき1件で、対応すると自動で削除します。
+hook の実行には、Node.js が必要です。
+`Interrupt` の hook には、Claude Code v2.1.335 以降が必要です。
+
+1. `scripts/link-plugins.sh` でリンクを張ります。
+
+2. `~/.claude/settings.json` の `hooks` に、次の項目を追加します。
+   既存の hook は削除せず、同じイベントがある場合は、その配列に要素を追加します。
+   プラグインのリンクがない環境では、このコマンドは何もしません。
+
+   ```json
+   {
+     "hooks": {
+       "PermissionRequest": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "PreToolUse": [
+         {
+           "matcher": "AskUserQuestion",
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "PostToolUse": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "PostToolUseFailure": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "Stop": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "StopFailure": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "UserPromptSubmit": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "Interrupt": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "SessionEnd": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ]
+     }
+   }
    ```
 
 ### 変更が反映されないとき

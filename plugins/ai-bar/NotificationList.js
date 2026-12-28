@@ -131,8 +131,10 @@ function parseProcesses(psText) {
 
 function isHerdrClient(process) {
   if (process.command !== "herdr" || process.tty === "?") return false
-  var options = process.args.replace(/^\S+\s*/, "")
-  return options === "" || options.charAt(0) === "-" || /^session\s+attach(\s|$)/.test(options)
+  var subcommand = process.args
+    .replace(/^\S+\s*/, "")
+    .replace(/^(?:(?:--(?:session|machine|remote)\s+\S+|-\S+)(?:\s+|$))*/, "")
+  return subcommand === "" || /^session\s+attach(\s|$)/.test(subcommand)
 }
 
 function terminalWindowAddress(psText, clientsText) {

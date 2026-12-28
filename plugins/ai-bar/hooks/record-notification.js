@@ -47,9 +47,9 @@ const readState = (file) => {
 
 const writeState = (file, state) => {
   const temporary = `${file}.${process.pid}.tmp`
-  fs.mkdirSync(path.dirname(file), { recursive: true })
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 })
   try {
-    fs.writeFileSync(temporary, JSON.stringify(state))
+    fs.writeFileSync(temporary, JSON.stringify(state), { mode: 0o600 })
     fs.renameSync(temporary, file)
   } finally {
     fs.rmSync(temporary, { force: true })

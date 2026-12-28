@@ -103,6 +103,14 @@ test("通知を記録するとき、決められた項目を状態ファイル�
   assert.deepEqual(fs.readdirSync(box.sessionsDir), ["session-1.json"])
 })
 
+test("通知を記録するとき、所有者だけが読める権限で保存する", (t) => {
+  const box = sandbox(t)
+  box.run(box.stop("終わりました。"))
+
+  assert.equal(fs.statSync(box.sessionsDir).mode & 0o777, 0o700)
+  assert.equal(fs.statSync(box.stateFile).mode & 0o777, 0o600)
+})
+
 test("XDG_STATE_HOMEがないとき、HOMEの.local/stateの下に記録する", (t) => {
   const box = sandbox(t)
   box.run(box.stop("終わりました。"), { XDG_STATE_HOME: undefined })
@@ -127,6 +135,22 @@ test("UserPromptSubmitのとき、そのセッションの状態ファイルを�
   box.run(box.hook("UserPromptSubmit"))
 
   assert.equal(fs.existsSync(box.stateFile), false)
+})
+
+test("waitingの状態で、ツールの実行が終わるとき、状態ファイルを削除する", (t) => {
+  const box = sandbox(t)
+  box.seed({ kind: "waiting" })
+  box.run(box.hook("PostToolUse", { tool_name: "Bash" }))
+
+  assert.equal(fs.existsSync(box.stateFile), false)
+})
+
+test("doneの状態で、ツールの実行が終わるとき、状態ファイルを残す", (t) => {
+  const box = sandbox(t)
+  box.seed({ kind: "done" })
+  box.run(box.hook("PostToolUse", { tool_name: "Bash" }))
+
+  assert.equal(box.read().kind, "done")
 })
 
 test("herdrの外のとき、paneIdはnullで、名前はディレクトリ名になる", (t) => {

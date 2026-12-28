@@ -9,6 +9,7 @@ Omarchy シェル用のプラグイン集です。
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
 | `plugins/media-bar/`  | `taruroma.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
 | `plugins/island-cap/` | `taruroma.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
+| `plugins/ai-bar/`     | `taruroma.aibar`      | Claude Code の利用率と、リセットまでの残り時間を表示するバーです。                          |
 | `scripts/`            | -                     | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
@@ -80,6 +81,32 @@ scripts/link-plugins.sh
      { "id": "omarchy.menu" },
      { "id": "taruroma.island-cap", "edge": "start" },
      { "id": "taruroma.musicbar" },
+     { "id": "taruroma.island-cap", "edge": "end" }
+   ]
+   ```
+
+### AI バーの配置
+
+AI バーは、右端の島に Claude Code の5時間と7日の利用率を表示します。
+利用率を更新するために、`omarchy-agent-usage-update claude` を15分ごとに実行します。
+いずれかの利用率が80%以上のときは、3分ごとに実行します。
+
+1. リンクを張り、ウィジェットを有効にします。
+
+   ```bash
+   scripts/link-plugins.sh
+   omarchy bar put taruroma.aibar --section right
+   ```
+
+2. `~/.config/omarchy/shell.json` の `bar.layout.right` で、`taruroma.aibar` を2つの `taruroma.island-cap` で挟みます。
+   あわせて `omarchy.agents` を削除します。
+   削除すると、アカウント操作のパネルはバーから開けなくなります。
+   次の例の3行以外の項目は、そのまま残します。
+
+   ```json
+   "right": [
+     { "id": "taruroma.island-cap", "edge": "start" },
+     { "id": "taruroma.aibar" },
      { "id": "taruroma.island-cap", "edge": "end" }
    ]
    ```

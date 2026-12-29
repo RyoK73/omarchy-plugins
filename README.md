@@ -13,7 +13,7 @@ Omarchy シェル用のプラグイン集です。
 | `plugins/clock/`      | `taruroma.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
 | `plugins/indicators/` | `taruroma.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
 | `plugins/workspaces/` | `taruroma.workspaces` | ワークスペース番号です。組み込みの `omarchy.workspaces` の複製です。                        |
-| `plugins/tray/`       | `taruroma.tray`       | ホバーで広がるアイコンの島です。組み込みの `omarchy.tray` の複製です。                      |
+| `plugins/tray/`       | `taruroma.tray`       | クリックで広がるアイコンの島です。組み込みの `omarchy.tray` の複製です。                    |
 | `scripts/`            | -                     | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
@@ -173,7 +173,9 @@ Omarchy のメニューの時計の書式の項目は、`taruroma.clock` には�
 ### アイコンの島の配置
 
 中央の島の右に、アイコンの島を置きます。
-閉じた状態では取っ手だけを表示し、マウスを乗せると横に広がります。
+閉じた状態では取っ手だけを表示し、取っ手の左クリックで横に広がります。
+もう一度左クリックすると閉じます。
+アプリアイコンの固定と非表示の画面は、取っ手の右クリックで開きます。
 固定(pin)したアプリアイコンは、閉じた状態でも表示します。
 先に「島の表示の設定」の手順1と2を行います。
 

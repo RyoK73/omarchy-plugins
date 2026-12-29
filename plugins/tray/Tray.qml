@@ -148,6 +148,11 @@ BarWidget {
     settleMenuLevel()
   }
 
+  function pressChevron(button) {
+    if (button === Qt.LeftButton) expanded = !drawerOpen
+    else if (button === Qt.RightButton) managePopupOpen = !managePopupOpen
+  }
+
   function close() {
     managePopupOpen = false
     trayMenuOpen = false
@@ -327,12 +332,6 @@ BarWidget {
       implicitWidth: pinnedRow.implicitWidth + chevronWidth + root.revealExtent
       implicitHeight: root.barSize
 
-      HoverHandler {
-        // The island's round ends are separate widgets, so hovering them has to open the drawer too.
-        margin: Math.round((root.barSize - Style.space(10)) / 2)
-        onHoveredChanged: root.expanded = hovered
-      }
-
       Item {
         id: drawerArea
         x: root.fixedAtStart ? pinnedRow.implicitWidth : 0
@@ -346,18 +345,15 @@ BarWidget {
           foreground: root.foreground
           width: implicitWidth
           height: implicitHeight
-          x: root.fixedAtStart ? root.revealExtent : 0
-          text: root.fixedAtStart ? "\uf054" : "\uf053"
-          onPressed: function(button) {
-            if (button === Qt.LeftButton || button === Qt.RightButton) root.managePopupOpen = !root.managePopupOpen
-          }
+          // The chevron stays on the fixed edge, so a second click in the same place closes the drawer.
+          x: root.fixedAtStart ? 0 : root.revealExtent
+          text: root.fixedAtStart === root.drawerOpen ? "\uf053" : "\uf054"
+          onPressed: function(button) { root.pressChevron(button) }
         }
 
-        // The icons and the tray section travel out with the chevron from
-        // beside the pinned icons, the section nearest them.
         Item {
           id: trayClip
-          x: root.fixedAtStart ? 0 : expandIcon.width
+          x: root.fixedAtStart ? expandIcon.width : 0
           anchors.verticalCenter: parent.verticalCenter
           width: root.revealExtent
           height: root.barSize
@@ -365,7 +361,7 @@ BarWidget {
 
           Item {
             id: drawerContent
-            x: root.fixedAtStart ? root.revealExtent - root.drawerExtent : 0
+            x: root.fixedAtStart ? 0 : root.revealExtent - root.drawerExtent
             width: root.drawerExtent
             height: root.barSize
             opacity: root.revealProgress
@@ -374,7 +370,7 @@ BarWidget {
 
             Row {
               id: trayIcons
-              x: root.fixedAtStart ? root.sectionExtent : root.trayItemGap
+              x: root.fixedAtStart ? root.sectionExtent + root.trayItemGap : 0
               anchors.verticalCenter: parent.verticalCenter
               spacing: root.trayItemGap
               layer.enabled: true
@@ -430,21 +426,15 @@ BarWidget {
         height: verticalTrayRoot.chevronHeight + root.revealExtent
         visible: root.hasDrawer
 
-        HoverHandler {
-          onHoveredChanged: root.expanded = hovered
-        }
-
         BarIconButton {
           id: expandIcon
           bar: root.bar
           width: implicitWidth
           height: implicitHeight
           y: root.fixedAtStart ? root.revealExtent : 0
-          text: root.fixedAtStart ? "\uf054" : "\uf053"
+          text: root.fixedAtStart === root.drawerOpen ? "\uf053" : "\uf054"
           textRotation: 90
-          onPressed: function(button) {
-            if (button === Qt.LeftButton || button === Qt.RightButton) root.managePopupOpen = !root.managePopupOpen
-          }
+          onPressed: function(button) { root.pressChevron(button) }
         }
 
         // The icons and the tray section travel out with the chevron from
@@ -965,7 +955,7 @@ BarWidget {
     required property var modelData
     // A widget with nothing to show has no width and gets no gap.
     readonly property int gap: modelData.implicitWidth > 0 ? root.trayItemGap : 0
-    readonly property bool leading: !root.fixedAtStart
+    readonly property bool leading: root.fixedAtStart
 
     function apply() {
       modelData.Layout.leftMargin = leading ? gap : 0

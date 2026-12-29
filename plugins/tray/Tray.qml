@@ -1,5 +1,7 @@
 import Quickshell
+import QtQml.Models
 import QtQuick
+import QtQuick.Layouts
 import QtQuick.Controls
 import QtQuick.Effects
 import Quickshell.Services.SystemTray
@@ -31,7 +33,7 @@ BarWidget {
   readonly property var allItems: bucket("all")
   readonly property int drawerCount: drawerItems.length
   readonly property int trayItemExtent: Style.bar.iconSlot
-  readonly property int trayItemGap: 0
+  readonly property int trayItemGap: vertical ? 0 : Style.space(6)
   readonly property int trayJoinGap: 0
   // Bar widgets dragged into the tray section sit in the drawer after the
   // app icons. The bar draws them into sectionHost, and outlines it while a
@@ -45,7 +47,10 @@ BarWidget {
   readonly property int sectionCount: bar && bar.layoutConfig && Array.isArray(bar.layoutConfig.tray) ? bar.layoutConfig.tray.length : 0
   readonly property real sectionExtent: sectionHost ? (vertical ? sectionHost.implicitHeight : sectionHost.implicitWidth) : 0
   readonly property bool hasDrawer: allItems.length > 0 || sectionCount > 0 || barDragging
-  readonly property int drawerExtent: drawerCount * trayItemExtent + Math.max(0, drawerCount - 1) * trayItemGap + sectionExtent
+  // The gap after the last app icon keeps it apart from the chevron or the section beside it.
+  readonly property int drawerExtent: drawerCount * (trayItemExtent + trayItemGap) + sectionExtent
+  // The bar lays out the section's widgets with no spacing and offers no setting for it.
+  readonly property Item sectionList: sectionHost && sectionHost.children.length > 0 ? sectionHost.children[0].item : null
   // A widget being dragged along the bar opens the drawer, to show where it
   // can go, and so does any panel open from the tray or the tray section.
   readonly property bool barDragging: !!bar && bar.traySectionDragActive === true
@@ -369,7 +374,7 @@ BarWidget {
 
             Row {
               id: trayIcons
-              x: root.fixedAtStart ? root.sectionExtent : 0
+              x: root.fixedAtStart ? root.sectionExtent : root.trayItemGap
               anchors.verticalCenter: parent.verticalCenter
               spacing: root.trayItemGap
               layer.enabled: true
@@ -384,7 +389,7 @@ BarWidget {
             // was, and an empty section has none.
             SectionArea {
               id: section
-              x: root.fixedAtStart ? 0 : trayIcons.width
+              x: root.fixedAtStart ? 0 : root.drawerCount * (root.trayItemExtent + root.trayItemGap)
               anchors.verticalCenter: parent.verticalCenter
             }
           }
@@ -956,6 +961,27 @@ BarWidget {
 
   // The tray section's place in the drawer: the bar parents its widgets here.
   // Empty, it takes no room.
+  component SectionSpacing: QtObject {
+    required property var modelData
+    // A widget with nothing to show has no width and gets no gap.
+    readonly property int gap: modelData.implicitWidth > 0 ? root.trayItemGap : 0
+    readonly property bool leading: !root.fixedAtStart
+
+    function apply() {
+      modelData.Layout.leftMargin = leading ? gap : 0
+      modelData.Layout.rightMargin = leading ? 0 : gap
+    }
+
+    onGapChanged: apply()
+    onLeadingChanged: apply()
+    Component.onCompleted: apply()
+  }
+
+  Instantiator {
+    model: root.sectionList ? root.sectionList.children : []
+    delegate: SectionSpacing {}
+  }
+
   component SectionArea: Item {
     id: sectionArea
     implicitWidth: childrenRect.width

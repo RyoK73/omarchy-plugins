@@ -20,7 +20,9 @@ BarWidget {
   readonly property color foreground: Commons.Color.popups.text
   // The built-in widgets of the tray section take the bar's text color, which follows the wallpaper
   // behind a clear bar and can match the island. A third-party widget cannot override their bar.
-  readonly property bool sectionNeedsTint: !!bar && !Qt.colorEqual(bar.barForeground, Commons.Color.popups.text)
+  readonly property bool sectionNeedsTint: !vertical && !!bar && !Qt.colorEqual(bar.barForeground, Commons.Color.popups.text)
+  // A vertical bar has no island, so its icons keep the bar's own color.
+  readonly property color iconTint: vertical && bar ? bar.foreground : foreground
   readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
   readonly property var pinnedIds: settings.pinned instanceof Array ? settings.pinned : []
   readonly property var hiddenIds: settings.hidden instanceof Array ? settings.hidden : []
@@ -320,18 +322,18 @@ BarWidget {
       implicitWidth: pinnedRow.implicitWidth + chevronWidth + root.revealExtent
       implicitHeight: root.barSize
 
+      HoverHandler {
+        // The island's round ends are separate widgets, so hovering them has to open the drawer too.
+        margin: Math.round((root.barSize - Style.space(10)) / 2)
+        onHoveredChanged: root.expanded = hovered
+      }
+
       Item {
         id: drawerArea
         x: root.fixedAtStart ? pinnedRow.implicitWidth : 0
         width: horizontalTrayRoot.chevronWidth + root.revealExtent
         height: root.barSize
         visible: root.hasDrawer
-
-        HoverHandler {
-          // The island's round ends are separate widgets, so hovering them has to open the drawer too.
-          margin: Math.round((root.barSize - Style.space(10)) / 2)
-          onHoveredChanged: root.expanded = hovered
-        }
 
         BarIconButton {
           id: expandIcon
@@ -940,7 +942,7 @@ BarWidget {
     // keeps the source's lightness, so a dark fill stayed dark on a dark bar.
     Rectangle {
       anchors.fill: trayIconImage
-      color: root.foreground
+      color: root.iconTint
       visible: trayIconRoot.symbolic
       layer.enabled: trayIconRoot.symbolic
       layer.effect: MultiEffect {

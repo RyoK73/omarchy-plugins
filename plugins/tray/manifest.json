@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "taruroma.tray",
+  "name": "My System tray",
+  "version": "1.0.0",
+  "author": "Omarchy",
+  "description": "Status notifier items and tray section widgets in an island",
+  "kinds": ["bar-widget"],
+  "entryPoints": {
+    "barWidget": "Tray.qml"
+  },
+  "barWidget": {
+    "displayName": "My System tray",
+    "description": "Status notifier items and tray section widgets in an island",
+    "category": "Status",
+    "allowMultiple": false
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.tray"
+  }
+}

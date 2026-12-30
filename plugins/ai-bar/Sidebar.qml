@@ -331,10 +331,10 @@ PanelWindow {
       SidebarText {
         visible: !row.hasCommand && row.session.body !== ""
         width: parent.width
+        height: Math.max(Math.ceil(rowTextMetrics.height), sidebar.rowHeight - y - footer.height - Style.space(12) * 2 - Style.space(8))
         text: row.session.body
         font.pixelSize: sidebar.rowTextSize
         wrapMode: Text.Wrap
-        maximumLineCount: 3
         elide: Text.ElideRight
       }
     }

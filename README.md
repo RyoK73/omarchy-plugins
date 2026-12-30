@@ -7,13 +7,13 @@ Omarchy シェル用のプラグイン集です。
 
 | ディレクトリ          | プラグイン ID         | 内容                                                                                        |
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
-| `plugins/media-bar/`  | `taruroma.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
-| `plugins/island-cap/` | `taruroma.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
-| `plugins/ai-bar/`     | `taruroma.aibar`      | Claude Code の利用率と通知の件数を表示するバーです。クリックで通知のサイドバーを開きます。  |
-| `plugins/clock/`      | `taruroma.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
-| `plugins/indicators/` | `taruroma.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
-| `plugins/workspaces/` | `taruroma.workspaces` | ワークスペース番号です。組み込みの `omarchy.workspaces` の複製です。                        |
-| `plugins/tray/`       | `taruroma.tray`       | クリックで広がるアイコンの島です。組み込みの `omarchy.tray` の複製です。                    |
+| `plugins/media-bar/`  | `ryok73.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
+| `plugins/island-cap/` | `ryok73.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
+| `plugins/ai-bar/`     | `ryok73.aibar`      | Claude Code の利用率と対応待ちの件数を表示するバーです。クリックでサイドバーを開きます。    |
+| `plugins/clock/`      | `ryok73.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
+| `plugins/indicators/` | `ryok73.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
+| `plugins/workspaces/` | `ryok73.workspaces` | ワークスペース番号です。組み込みの `omarchy.workspaces` の複製です。                        |
+| `plugins/tray/`       | `ryok73.tray`       | クリックで広がるアイコンの島です。組み込みの `omarchy.tray` の複製です。                    |
 | `scripts/`            | -                     | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
@@ -44,13 +44,13 @@ scripts/link-plugins.sh
 2. ウィジェットをバーに置きます。このコマンドが、有効化と配置を一度に行います。
 
    ```bash
-   omarchy bar put taruroma.musicbar --section left
+   omarchy bar put ryok73.musicbar --section left
    ```
 
 3. 状態を確認します。`enabled` と表示されれば成功です。
 
    ```bash
-   omarchy plugin list | grep taruroma
+   omarchy plugin list | grep ryok73
    ```
 
 すでにバーにあるウィジェットは、同じコマンドを実行しても動かしません。
@@ -75,7 +75,7 @@ scripts/link-plugins.sh
 
    ```bash
    scripts/link-plugins.sh
-   omarchy bar put taruroma.island-cap --section left
+   omarchy bar put ryok73.island-cap --section left
    ```
 
 3. `~/.config/omarchy/shell.json` の `bar.layout.left` を、次の順に書き換えます。
@@ -84,9 +84,9 @@ scripts/link-plugins.sh
    ```json
    "left": [
      { "id": "omarchy.menu" },
-     { "id": "taruroma.island-cap", "edge": "start" },
-     { "id": "taruroma.musicbar" },
-     { "id": "taruroma.island-cap", "edge": "end" }
+     { "id": "ryok73.island-cap", "edge": "start" },
+     { "id": "ryok73.musicbar" },
+     { "id": "ryok73.island-cap", "edge": "end" }
    ]
    ```
 
@@ -103,19 +103,19 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
 
    ```bash
    scripts/link-plugins.sh
-   omarchy bar put taruroma.aibar --section right
+   omarchy bar put ryok73.aibar --section right
    ```
 
-2. `~/.config/omarchy/shell.json` の `bar.layout.right` で、`taruroma.aibar` を2つの `taruroma.island-cap` で挟みます。
+2. `~/.config/omarchy/shell.json` の `bar.layout.right` で、`ryok73.aibar` を2つの `ryok73.island-cap` で挟みます。
    あわせて `omarchy.agents` を削除します。
    削除すると、アカウント操作のパネルはバーから開けなくなります。
    次の例の3行以外の項目は、そのまま残します。
 
    ```json
    "right": [
-     { "id": "taruroma.island-cap", "edge": "start" },
-     { "id": "taruroma.aibar" },
-     { "id": "taruroma.island-cap", "edge": "end" }
+     { "id": "ryok73.island-cap", "edge": "start" },
+     { "id": "ryok73.aibar" },
+     { "id": "ryok73.island-cap", "edge": "end" }
    ]
    ```
 
@@ -128,9 +128,9 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
 
    ```bash
    scripts/link-plugins.sh
-   omarchy bar put taruroma.workspaces --section centerBegin
-   omarchy bar put taruroma.indicators --section centerBegin
-   omarchy bar put taruroma.clock --section center
+   omarchy bar put ryok73.workspaces --section centerBegin
+   omarchy bar put ryok73.indicators --section centerBegin
+   omarchy bar put ryok73.clock --section center
    ```
 
 2. `~/.config/omarchy/shell.json` の `bar.layout` の3区画を、次の順に書き換えます。
@@ -139,18 +139,18 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
 
    ```json
    "centerBegin": [
-     { "id": "taruroma.island-cap", "edge": "start" },
-     { "id": "taruroma.workspaces" },
-     { "id": "taruroma.island-cap", "edge": "end" },
+     { "id": "ryok73.island-cap", "edge": "start" },
+     { "id": "ryok73.workspaces" },
+     { "id": "ryok73.island-cap", "edge": "end" },
      { "id": "omarchy.spacer" },
-     { "id": "taruroma.island-cap", "edge": "start" },
-     { "id": "taruroma.indicators" }
+     { "id": "ryok73.island-cap", "edge": "start" },
+     { "id": "ryok73.indicators" }
    ],
    "center": [
-     { "id": "taruroma.clock", "format": "MM/dd ddd HH:mm" }
+     { "id": "ryok73.clock", "format": "MM/dd ddd HH:mm" }
    ],
    "centerEnd": [
-     { "id": "taruroma.island-cap", "edge": "end" }
+     { "id": "ryok73.island-cap", "edge": "end" }
    ]
    ```
 
@@ -162,10 +162,10 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
 
 複製したウィジェットには、Omarchy 本体の更新が自動では反映されません。
 
-Omarchy のメニューの時計の書式の項目は、`taruroma.clock` には効きません。
+Omarchy のメニューの時計の書式の項目は、`ryok73.clock` には効きません。
 書式は、時計の右クリックか `shell.json` の `format` で変えます。
 
-`taruroma.indicators` が表示するのは、パスワードなし sudo の警告、パスワードなしログインの警告、画面録画、リマインダーです。
+`ryok73.indicators` が表示するのは、パスワードなし sudo の警告、パスワードなしログインの警告、画面録画、リマインダーです。
 通知停止、ナイトライト、スリープ抑止、リモート接続は削除しています。
 複製したプラグインは、これらの状態を取得できないためです。
 通知停止、ナイトライト、スリープ抑止の切り替えは、Omarchy のメニューから行います。
@@ -189,20 +189,20 @@ Omarchy のメニューの時計の書式の項目は、`taruroma.clock` には�
 
    ```bash
    scripts/link-plugins.sh
-   omarchy bar put taruroma.tray --section centerEnd
+   omarchy bar put ryok73.tray --section centerEnd
    ```
 
 3. `~/.config/omarchy/shell.json` の `bar.layout` の `centerEnd` と `tray` を、次の内容に書き換えます。
-   `omarchy.tray` は `taruroma.tray` に置き換え、残りの項目は `tray` 区画に移します。
+   `omarchy.tray` は `ryok73.tray` に置き換え、残りの項目は `tray` 区画に移します。
    項目に設定がある場合(`omarchy.elsewhen` の `cities` など)は、そのまま残します。
 
    ```json
    "centerEnd": [
-     { "id": "taruroma.island-cap", "edge": "end" },
+     { "id": "ryok73.island-cap", "edge": "end" },
      { "id": "omarchy.spacer" },
-     { "id": "taruroma.island-cap", "edge": "start" },
-     { "id": "taruroma.tray" },
-     { "id": "taruroma.island-cap", "edge": "end" }
+     { "id": "ryok73.island-cap", "edge": "start" },
+     { "id": "ryok73.tray" },
+     { "id": "ryok73.island-cap", "edge": "end" }
    ],
    "tray": [
      { "id": "omarchy.elsewhen" },
@@ -230,12 +230,13 @@ cp ~/.config/omarchy/shell.json.before-tray ~/.config/omarchy/shell.json
 
 閉じている間は、カメラの使用中と更新の通知も見えません。
 
-### AI バーの通知の記録
+### AI バーのセッションの記録
 
-AI バーの hook は、対応待ち、完了、エラーになった Claude Code のセッションを記録します。
-記録先は `~/.local/state/taruroma-aibar/sessions/<session_id>.json` です。
-環境変数 `XDG_STATE_HOME` がある場合は、`$XDG_STATE_HOME/taruroma-aibar/sessions/` の下に記録します。
-通知は1セッションにつき1件で、対応すると自動で削除します。
+AI バーの hook は、Claude Code のセッションの出来事を1行ずつ記録します。
+記録先は `~/.local/state/ryok73-aibar/events/<session_id>.jsonl` です。
+環境変数 `XDG_STATE_HOME` がある場合は、`$XDG_STATE_HOME/ryok73-aibar/events/` の下に記録します。
+ファイルは依頼のたびに作り直すため、今の依頼の分だけが残ります。
+セッションが終わると、ファイルを削除します。
 hook の実行には、Node.js が必要です。
 `Interrupt` の hook には、Claude Code v2.1.335 以降が必要です。
 
@@ -244,6 +245,8 @@ hook の実行には、Node.js が必要です。
 2. `~/.claude/settings.json` の `hooks` に、次の項目を追加します。
    既存の hook は削除せず、同じイベントがある場合は、その配列に要素を追加します。
    プラグインのリンクがない環境では、このコマンドは何もしません。
+   dotfiles で管理している `~/.claude/settings.json` を使う場合は、dotfiles 側にも同じ変更が必要です。
+   以前の設定がある場合は、コマンドのファイル名を変え、`PreToolUse` の `matcher` を外し、`SubagentStart` を追加します。
 
    ```json
    {
@@ -253,7 +256,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -261,11 +264,21 @@ hook の実行には、Node.js が必要です。
        ],
        "PreToolUse": [
          {
-           "matcher": "AskUserQuestion",
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "SubagentStart": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -276,7 +289,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -287,7 +300,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -298,7 +311,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -309,7 +322,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -320,7 +333,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -331,7 +344,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -342,7 +355,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/taruroma.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -359,12 +372,27 @@ AI バーをクリックすると、そのモニターの右端にサイドバ�
 開くのは同時に1つで、開閉の状態はシェルを再起動しても残ります。
 
 サイドバーの上部には、利用率、リセットまでの残り時間、リセット日時を表示します。
-下部には、記録した通知を一覧で表示します。
+下部の Agents 欄には、herdr で動いている全セッションを一覧で表示します。
+一覧と状態は `herdr agent list` から、表示する内容は hook の記録から取得します。
+herdr の外で動くセッションは表示しません。
 
+| 状態     | 色                   | 本文                             |
+| -------- | -------------------- | -------------------------------- |
+| 承認待ち | 赤                   | ツール名と対象                   |
+| エラー   | 赤                   | エラーの内容                     |
+| 質問あり | 黄                   | 質問の文                         |
+| 指示待ち | 緑                   | 返答の冒頭。なければ依頼の冒頭   |
+| 実行中   | テーマの青           | 直近のツール名と対象、または依頼 |
+| 不明     | 薄い色               | なし                             |
+
+各行には、状態と経過時間、ディレクトリ名、ブランチ、セッション名、本文を表示します。
+承認待ちのツールの対象は、コードブロックで3行まで表示します。
+続きがある行は、右下のボタンで展開と折りたたみを切り替えます。
+ツールの対象は、2000文字まで記録します。
+
+- 並び順は、赤、黄、緑、実行中、不明の順です。
+- バーの件数は、赤、黄、緑の合計です。赤がある場合は警告色にします。
 - 行をクリックすると、herdr でそのセッションに切り替え、herdr を表示している端末を前面に出します。
-- herdr の外で動くセッションの行は薄く表示し、クリックしても移動しません。
-- herdr に存在しないセッションの行は、クリックすると削除します。
-- 行のボタンでその通知を、「すべて削除」で全部の通知を削除します。
 
 ### 変更が反映されないとき
 
@@ -398,7 +426,7 @@ omarchy agent look plugin plugins/media-bar
 セクションは `left`、`centerBegin`、`centerEnd`、`tray`、`right` から選びます。
 
 ```bash
-omarchy bar move taruroma.musicbar --section centerBegin --index 0
+omarchy bar move ryok73.musicbar --section centerBegin --index 0
 ```
 
 ### システム全体のフォントを変更する

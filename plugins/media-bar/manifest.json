@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "taruroma.musicbar",
+  "id": "ryok73.musicbar",
   "name": "Music Bar",
   "version": "0.3.0",
-  "author": "taruroma",
+  "author": "ryok73",
   "description": "A bar widget with previous, play/pause, next and the track title, and a detail card with the volume.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },

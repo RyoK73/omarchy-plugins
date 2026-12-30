@@ -4,7 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
-import "NotificationList.js" as NotificationList
+import "SessionList.js" as SessionList
 
 PanelWindow {
   id: sidebar
@@ -12,15 +12,21 @@ PanelWindow {
   required property var barWidget
   required property var strings
 
-  readonly property var notifications: barWidget.notifications
+  readonly property var sessions: barWidget.sessions
   readonly property string fontFamily: barWidget.fontFamily
   readonly property int tileGap: Style.gapsOut * 2
   readonly property int rowTitleSize: Math.round(Style.font.body * 0.83)
   readonly property int rowTextSize: Math.round(Style.font.body * 0.75)
   readonly property int rowNoteSize: Math.round(Style.font.body * 0.67)
-  readonly property color doneColor: "#32d74b"
-  // Eight text lines hold the branch, the session name and six summary lines, and the rest holds the title, the gaps and the padding.
+  readonly property color questionColor: "#ffd60a"
+  readonly property color readyColor: "#32d74b"
+  readonly property color themeAccent: Commons.Color.accent
+  property string themeColorsText: ""
+  property var expandedRows: ({})
   readonly property int rowHeight: Style.space(90) + Math.ceil(rowTextMetrics.height) * 8
+
+  onThemeAccentChanged: themeColors.reload()
+  onVisibleChanged: if (visible) themeColors.reload()
 
   screen: barWidget.barScreen
   visible: barWidget.sidebarOpen
@@ -34,19 +40,53 @@ PanelWindow {
     right: sidebar.tileGap
     bottom: sidebar.tileGap
   }
-  implicitWidth: 400
-  exclusiveZone: 400
+  implicitWidth: 520
+  exclusiveZone: 520
   color: "transparent"
-  WlrLayershell.namespace: "taruroma-aibar-sidebar"
+  WlrLayershell.namespace: "ryok73-aibar-sidebar"
 
-  function kindGlyph(kind) {
-    if (kind === "waiting") return "\u{F02D7}"
-    if (kind === "error") return "\u{F0028}"
-    return "\u{F05E0}"
+  function stateGlyph(state) {
+    if (state === "running") return "\u{F00E8}"
+    if (state === "approval") return "\u{F03E5}"
+    if (state === "question") return "\u{F02D7}"
+    if (state === "ready") return "\u{F05E0}"
+    if (state === "error") return "\u{F0028}"
+    return "\u{F0376}"
   }
 
-  function kindColor(kind) {
-    return kind === "done" ? doneColor : Commons.Color.urgent
+  function stateLabel(state) {
+    if (state === "running") return strings.t("stateRunning")
+    if (state === "approval") return strings.t("stateApproval")
+    if (state === "question") return strings.t("stateQuestion")
+    if (state === "ready") return strings.t("stateReady")
+    if (state === "error") return strings.t("stateError")
+    return strings.t("stateUnknown")
+  }
+
+  function stateColor(state) {
+    if (state === "approval" || state === "error") return Commons.Color.urgent
+    if (state === "question") return questionColor
+    if (state === "ready") return readyColor
+    if (state === "running") return SessionList.runningColor(themeColorsText)
+    return Qt.alpha(Commons.Color.popups.text, barWidget.secondaryOpacity)
+  }
+
+  function toggleRow(rowKey) {
+    const next = Object.assign({}, expandedRows)
+    if (next[rowKey]) delete next[rowKey]
+    else next[rowKey] = true
+    expandedRows = next
+  }
+
+  // Omarchy exposes no blue in Commons.Color, so the sidebar reads it from the theme file.
+  FileView {
+    id: themeColors
+    path: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme/colors.toml"
+    watchChanges: true
+    printErrors: false
+    onLoaded: sidebar.themeColorsText = text()
+    onLoadFailed: sidebar.themeColorsText = ""
+    onFileChanged: reload()
   }
 
   FontMetrics {
@@ -55,28 +95,13 @@ PanelWindow {
     font.pixelSize: sidebar.rowTextSize
   }
 
-  function removeFiles(files) {
-    if (removeRunner.running) return
-    removeRunner.start(NotificationList.removeCommand(files), function() {
-      sidebar.barWidget.broadcast("reloadNotifications")
-    })
-  }
-
-  function openNotification(item) {
-    if (!item.canFocus || focusRunner.running) return
-    focusRunner.start(NotificationList.agentListCommand(), function(agentListText) {
-      const action = NotificationList.rowClickAction(item, agentListText)
-      if (action.type === "delete") sidebar.removeFiles([action.file])
-      else if (action.type === "focus") sidebar.focusSession(action.paneId)
-    })
-  }
-
   function focusSession(paneId) {
-    focusRunner.start(NotificationList.focusAgentCommand(paneId), function() {
-      focusRunner.start(NotificationList.processListCommand(), function(psText) {
-        focusRunner.start(NotificationList.clientListCommand(), function(clientsText) {
-          const address = NotificationList.terminalWindowAddress(psText, clientsText)
-          const command = NotificationList.focusWindowCommand(address)
+    if (focusRunner.running) return
+    focusRunner.start(SessionList.focusAgentCommand(paneId), function() {
+      focusRunner.start(SessionList.processListCommand(), function(psText) {
+        focusRunner.start(SessionList.clientListCommand(), function(clientsText) {
+          const address = SessionList.terminalWindowAddress(psText, clientsText)
+          const command = SessionList.focusWindowCommand(address)
           if (command) focusRunner.start(command, null)
         })
       })
@@ -97,7 +122,7 @@ PanelWindow {
       interval: 3000
       running: runner.running
       onTriggered: {
-        console.warn("taruroma.aibar: " + runner.command[0] + " timed out")
+        console.warn("ryok73.aibar: " + runner.command[0] + " timed out")
         runner.successHandler = null
         runner.signal(9)
       }
@@ -107,7 +132,7 @@ PanelWindow {
     onExited: function(exitCode) {
       const handler = runner.successHandler
       runner.successHandler = null
-      if (exitCode !== 0) console.warn("taruroma.aibar: " + runner.command[0] + " exited with code " + exitCode)
+      if (exitCode !== 0) console.warn("ryok73.aibar: " + runner.command[0] + " exited with code " + exitCode)
       else if (handler) Qt.callLater(handler, output.text)
     }
   }
@@ -179,130 +204,181 @@ PanelWindow {
     }
   }
 
-  component NotificationRow: Rectangle {
+  component SessionRow: Rectangle {
     id: row
-    required property var modelData
+    required property int index
 
-    readonly property bool canFocus: modelData.canFocus
+    // The list shrinks before the Repeater removes the delegate, so the index can point past the end for a moment.
+    readonly property var session: sidebar.sessions.items[index] ?? ({
+      paneId: "", state: "unknown", dirName: "", branch: "", name: "", body: "",
+      tool: "", target: "", elapsedText: "", subagentCount: 0, toolCount: 0
+    })
+    readonly property color stateColor: sidebar.stateColor(session.state)
+    readonly property string rowKey: session.paneId + "\n" + session.body
+    readonly property bool expanded: sidebar.expandedRows[rowKey] === true
+    readonly property bool hasCommand: session.tool !== ""
 
-    readonly property color kindColor: sidebar.kindColor(modelData.kind)
-
-    height: sidebar.rowHeight
+    height: Math.max(sidebar.rowHeight, content.implicitHeight + footer.height + Style.space(12) * 2 + Style.space(8))
     radius: Style.space(14)
-    color: canFocus && rowMouse.containsMouse
+    color: rowMouse.containsMouse
       ? Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent)
       : "transparent"
     border.width: Style.space(2)
-    border.color: kindColor
+    border.color: stateColor
 
     MouseArea {
       id: rowMouse
       anchors.fill: parent
       hoverEnabled: true
-      cursorShape: row.canFocus ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onClicked: sidebar.openNotification(row.modelData)
+      cursorShape: Qt.PointingHandCursor
+      onClicked: sidebar.focusSession(row.session.paneId)
     }
 
-    Item {
-      anchors.fill: parent
+    Column {
+      id: content
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
       anchors.margins: Style.space(12)
+      spacing: Style.space(8)
 
       Item {
-        id: titleBar
         width: parent.width
-        height: deleteButton.height
+        height: Math.max(status.implicitHeight, elapsed.implicitHeight)
 
         SidebarText {
-          id: kindIcon
+          id: status
+          anchors.left: parent.left
           anchors.verticalCenter: parent.verticalCenter
-          font.pixelSize: sidebar.rowTitleSize
-          text: sidebar.kindGlyph(row.modelData.kind)
-          color: row.kindColor
-        }
-
-        SidebarText {
-          anchors.left: kindIcon.right
-          anchors.right: deleteButton.left
-          anchors.leftMargin: Style.space(12)
-          anchors.rightMargin: Style.space(12)
-          anchors.verticalCenter: parent.verticalCenter
-          text: row.modelData.dirName
+          text: sidebar.stateGlyph(row.session.state) + " " + sidebar.stateLabel(row.session.state)
           font.pixelSize: sidebar.rowTitleSize
           font.bold: true
-          elide: Text.ElideRight
-          opacity: row.canFocus ? 1 : sidebar.barWidget.secondaryOpacity
+          color: row.stateColor
         }
 
-        RaisedButton {
-          id: deleteButton
+        SidebarText {
+          id: elapsed
           anchors.right: parent.right
-          iconText: "\u{F0156}"
-          fontFamily: sidebar.fontFamily
-          onClicked: sidebar.removeFiles([row.modelData.file])
-        }
-      }
-
-      Column {
-        id: details
-        anchors.top: titleBar.bottom
-        anchors.topMargin: Style.space(8)
-        width: parent.width
-        spacing: Style.space(8)
-        opacity: row.canFocus ? 1 : sidebar.barWidget.secondaryOpacity
-
-        SidebarText {
-          visible: row.modelData.branch !== ""
-          width: parent.width
-          text: "\u{F062C} " + row.modelData.branch
+          anchors.verticalCenter: parent.verticalCenter
+          text: row.session.elapsedText
           font.pixelSize: sidebar.rowTextSize
-          opacity: row.canFocus ? sidebar.barWidget.secondaryOpacity : 1
-          elide: Text.ElideRight
-        }
-
-        SidebarText {
-          visible: row.modelData.name !== ""
-          width: parent.width
-          text: row.modelData.name
-          font.pixelSize: sidebar.rowTextSize
-          opacity: row.canFocus ? sidebar.barWidget.secondaryOpacity : 1
-          elide: Text.ElideRight
-        }
-
-        Rectangle {
-          visible: row.modelData.summary !== ""
-          width: parent.width
-          height: 1
-          color: Qt.alpha(Commons.Color.popups.text, 0.2)
+          opacity: sidebar.barWidget.secondaryOpacity
         }
       }
 
       SidebarText {
-        anchors.top: details.bottom
-        anchors.topMargin: Style.space(8)
-        anchors.bottom: note.visible ? note.top : parent.bottom
         width: parent.width
-        text: row.modelData.summary
+        text: row.session.dirName
+        font.pixelSize: sidebar.rowTitleSize
+        font.bold: true
+        elide: Text.ElideRight
+      }
+
+      SidebarText {
+        visible: row.session.branch !== ""
+        width: parent.width
+        text: "\u{F062C} " + row.session.branch
+        font.pixelSize: sidebar.rowTextSize
+        opacity: sidebar.barWidget.secondaryOpacity
+        elide: Text.ElideRight
+      }
+
+      SidebarText {
+        visible: row.session.name !== ""
+        width: parent.width
+        text: row.session.name
+        font.pixelSize: sidebar.rowTextSize
+        opacity: sidebar.barWidget.secondaryOpacity
+        elide: Text.ElideRight
+      }
+
+      Rectangle {
+        visible: row.session.body !== ""
+        width: parent.width
+        height: 1
+        color: Qt.alpha(Commons.Color.popups.text, 0.2)
+      }
+
+      SidebarText {
+        visible: row.hasCommand
+        width: parent.width
+        text: row.session.tool
+        font.pixelSize: sidebar.rowTextSize
+        elide: Text.ElideRight
+      }
+
+      Rectangle {
+        visible: row.hasCommand && row.session.target !== ""
+        width: parent.width
+        height: command.implicitHeight + Style.space(8) * 2
+        radius: Style.space(8)
+        color: Qt.alpha(Commons.Color.popups.text, 0.08)
+
+        SidebarText {
+          id: command
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.top: parent.top
+          anchors.margins: Style.space(8)
+          text: row.session.target
+          font.pixelSize: sidebar.rowNoteSize
+          wrapMode: Text.WrapAnywhere
+          maximumLineCount: row.expanded ? 2000 : 3
+          elide: Text.ElideRight
+        }
+      }
+
+      SidebarText {
+        visible: !row.hasCommand && row.session.body !== ""
+        width: parent.width
+        height: Math.max(Math.ceil(rowTextMetrics.height), sidebar.rowHeight - y - footer.height - Style.space(12) * 2 - Style.space(8))
+        text: row.session.body
         font.pixelSize: sidebar.rowTextSize
         wrapMode: Text.Wrap
         elide: Text.ElideRight
-        opacity: details.opacity
       }
+    }
+
+    Item {
+      id: footer
+      readonly property bool collapsible: row.hasCommand && (command.truncated || row.expanded)
+
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.margins: Style.space(12)
+      height: Math.max(note.visible ? note.implicitHeight : 0, collapsible ? toggle.height : 0)
 
       SidebarText {
         id: note
-        visible: !row.canFocus
-        anchors.bottom: parent.bottom
-        width: parent.width
-        text: sidebar.strings.t("notFocusable")
+        visible: text !== ""
+        anchors.left: parent.left
+        anchors.right: footer.collapsible ? toggle.left : parent.right
+        anchors.rightMargin: footer.collapsible ? Style.space(8) : 0
+        anchors.verticalCenter: parent.verticalCenter
+        text: {
+          if (row.session.state === "approval" || row.session.state === "question") return sidebar.strings.t("clickToFocus")
+          if (row.session.state === "running") return sidebar.strings.t("runningCounts").arg(row.session.subagentCount).arg(row.session.toolCount)
+          return ""
+        }
         font.pixelSize: sidebar.rowNoteSize
         wrapMode: Text.Wrap
-        opacity: details.opacity
+        opacity: sidebar.barWidget.secondaryOpacity
+      }
+
+      RaisedButton {
+        id: toggle
+        visible: footer.collapsible
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        iconText: row.expanded ? "\u{F0143}" : "\u{F0140}"
+        fontFamily: sidebar.fontFamily
+        onClicked: sidebar.toggleRow(row.rowKey)
       }
     }
   }
 
   CommandRunner { id: focusRunner }
-  CommandRunner { id: removeRunner }
 
   IslandSurface {
     anchors.fill: parent
@@ -350,25 +426,17 @@ PanelWindow {
       }
 
       SectionHeading {
-        text: sidebar.strings.t("notificationsHeading")
-      }
-
-      RaisedButton {
-        visible: !sidebar.notifications.isEmpty
-        width: parent.width
-        height: Style.space(46)
-        radius: Style.space(14)
-        iconText: "\u{F0A7A}"
-        text: sidebar.strings.t("deleteAll")
-        fontFamily: sidebar.fontFamily
-        onClicked: sidebar.removeFiles(sidebar.notifications.items.map(item => item.file))
+        text: sidebar.sessions.failed
+          ? sidebar.strings.t("agentsHeading")
+          : sidebar.strings.t("agentsHeading") + " " + sidebar.sessions.count
       }
 
       SidebarText {
-        visible: sidebar.notifications.isEmpty
+        visible: sidebar.barWidget.sessionsLoaded && sidebar.sessions.isEmpty
         width: parent.width
         horizontalAlignment: Text.AlignHCenter
-        text: sidebar.strings.t("noNotifications")
+        wrapMode: Text.Wrap
+        text: sidebar.strings.t(sidebar.sessions.failed ? "fetchFailed" : "noSessions")
         opacity: sidebar.barWidget.secondaryOpacity
       }
     }
@@ -391,9 +459,9 @@ PanelWindow {
         spacing: Style.space(12)
 
         Repeater {
-          model: sidebar.notifications.items
+          model: sidebar.sessions.count
 
-          NotificationRow {
+          SessionRow {
             width: list.width
           }
         }

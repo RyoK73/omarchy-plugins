@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "taruroma.aibar",
+  "id": "ryok73.aibar",
   "name": "AI Bar",
   "version": "0.1.0",
-  "author": "taruroma",
+  "author": "ryok73",
   "description": "A bar widget with the Claude Code usage limits and the time until they reset.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },

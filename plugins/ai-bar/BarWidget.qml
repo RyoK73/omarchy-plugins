@@ -5,7 +5,7 @@ import qs.Ui
 import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
-import "NotificationList.js" as NotificationList
+import "SessionList.js" as SessionList
 
 BarWidget {
   id: root
@@ -25,9 +25,11 @@ BarWidget {
   readonly property string stateDir: stateHome + "/ryok73-aibar"
   readonly property string sidebarStatePath: stateDir + "/sidebar.json"
 
-  property string notificationText: ""
-  property bool notificationTextOutdated: false
-  readonly property var notifications: NotificationList.listView(notificationText)
+  property var agentListText: null
+  property string sessionRecordsText: ""
+  property real sessionNowMs: Date.now()
+  readonly property bool sessionsLoaded: agentListText !== null
+  readonly property var sessions: SessionList.sessionView(agentListText, sessionRecordsText, sessionNowMs)
 
   property var savedSidebar: null
   readonly property var barScreen: QsWindow.window ? QsWindow.window.screen : null
@@ -38,12 +40,12 @@ BarWidget {
     return names
   }
   readonly property bool sidebarOpen: screenName !== ""
-    && NotificationList.openScreen(savedSidebar, connectedScreenNames) === screenName
+    && SessionList.openScreen(savedSidebar, connectedScreenNames) === screenName
 
   function toggleSidebar() {
     if (screenName === "" || sidebarWriter.running) return
-    const text = NotificationList.clickBar(savedSidebar, screenName, connectedScreenNames)
-    sidebarWriter.command = NotificationList.writeSidebarCommand(stateDir, sidebarStatePath, text)
+    const text = SessionList.clickBar(savedSidebar, screenName, connectedScreenNames)
+    sidebarWriter.command = SessionList.writeSidebarCommand(stateDir, sidebarStatePath, text)
     sidebarWriter.running = true
   }
 
@@ -51,9 +53,10 @@ BarWidget {
     sidebarStateFile.reload()
   }
 
-  function reloadNotifications() {
-    if (notificationReader.running) notificationTextOutdated = true
-    else notificationReader.running = true
+  function reloadSessions() {
+    sessionNowMs = Date.now()
+    if (!sessionRecordsReader.running) sessionRecordsReader.running = true
+    if (!agentListReader.running) agentListReader.running = true
   }
 
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
@@ -75,15 +78,23 @@ BarWidget {
   }
 
   Process {
-    id: notificationReader
-    command: NotificationList.readCommand(root.stateDir + "/sessions")
-    stdout: StdioCollector { id: notificationOutput }
+    id: sessionRecordsReader
+    command: SessionList.readCommand(root.stateDir + "/events")
+    stdout: StdioCollector { id: sessionRecordsOutput }
     onExited: function(exitCode) {
-      if (exitCode !== 0) console.warn("ryok73.aibar: reading the notifications exited with code " + exitCode)
-      else root.notificationText = notificationOutput.text
-      if (!root.notificationTextOutdated) return
-      root.notificationTextOutdated = false
-      Qt.callLater(root.reloadNotifications)
+      if (exitCode !== 0) console.warn("ryok73.aibar: reading the session records exited with code " + exitCode)
+      else root.sessionRecordsText = sessionRecordsOutput.text
+    }
+  }
+
+  // Quickshell reports no exit for a command that fails to start, so timeout runs herdr and always reports one.
+  Process {
+    id: agentListReader
+    command: ["timeout", "--signal=KILL", "3"].concat(SessionList.agentListCommand())
+    stdout: StdioCollector { id: agentListOutput }
+    onExited: function(exitCode) {
+      if (exitCode !== 0) console.warn("ryok73.aibar: listing the agents exited with code " + exitCode)
+      root.agentListText = exitCode === 0 ? agentListOutput.text : ""
     }
   }
 
@@ -92,7 +103,7 @@ BarWidget {
     running: true
     repeat: true
     triggeredOnStart: true
-    onTriggered: root.reloadNotifications()
+    onTriggered: root.reloadSessions()
   }
 
   Sidebar {
@@ -238,14 +249,14 @@ BarWidget {
     }
 
     BarSeparator {
-      visible: !root.notifications.isEmpty
+      visible: root.sessions.countText !== ""
       anchors.verticalCenter: parent.verticalCenter
     }
 
     IslandText {
-      visible: !root.notifications.isEmpty
-      text: root.glyphBell + " " + root.notifications.countText
-      color: root.notifications.countWarning ? Commons.Color.urgent : Commons.Color.popups.text
+      visible: root.sessions.countText !== ""
+      text: root.glyphBell + " " + root.sessions.countText
+      color: root.sessions.countWarning ? Commons.Color.urgent : Commons.Color.popups.text
       font.family: root.fontFamily
       anchors.verticalCenter: parent.verticalCenter
     }

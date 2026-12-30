@@ -1,8 +1,15 @@
 {
   "usageHeading": "Usage limits",
-  "notificationsHeading": "Notifications",
-  "noNotifications": "No notifications",
-  "deleteAll": "Delete all",
-  "notFocusable": "Runs outside herdr, so it cannot be opened",
+  "agentsHeading": "Agents",
+  "noSessions": "No sessions",
+  "fetchFailed": "Cannot get the sessions from herdr",
+  "stateRunning": "Running",
+  "stateApproval": "Approval",
+  "stateQuestion": "Question",
+  "stateReady": "Ready",
+  "stateError": "Error",
+  "stateUnknown": "Unknown",
+  "clickToFocus": "Click to open this terminal",
+  "runningCounts": "Subagents %1 · Tool calls %2",
   "resetsAt": "Resets %1"
 }

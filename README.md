@@ -433,3 +433,9 @@ omarchy font list
 ```bash
 cd plugins/media-bar && node --test tests/
 ```
+
+`scripts/` のテストは、リポジトリのルートで実行します。
+
+```bash
+node --test scripts/tests/*.test.js
+```

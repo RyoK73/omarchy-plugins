@@ -13,6 +13,7 @@ Omarchy シェル用のプラグイン集です。
 | `plugins/clock/`      | `taruroma.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
 | `plugins/indicators/` | `taruroma.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
 | `plugins/workspaces/` | `taruroma.workspaces` | ワークスペース番号です。組み込みの `omarchy.workspaces` の複製です。                        |
+| `plugins/tray/`       | `taruroma.tray`       | クリックで広がるアイコンの島です。組み込みの `omarchy.tray` の複製です。                    |
 | `scripts/`            | -                     | リポジトリ全体で使う補助スクリプトです。                                                    |
 
 ## 使い方
@@ -168,6 +169,66 @@ Omarchy のメニューの時計の書式の項目は、`taruroma.clock` には�
 通知停止、ナイトライト、スリープ抑止、リモート接続は削除しています。
 複製したプラグインは、これらの状態を取得できないためです。
 通知停止、ナイトライト、スリープ抑止の切り替えは、Omarchy のメニューから行います。
+
+### アイコンの島の配置
+
+中央の島の右に、アイコンの島を置きます。
+閉じた状態では取っ手だけを表示し、取っ手の左クリックで横に広がります。
+もう一度左クリックすると閉じます。
+アプリアイコンの固定と非表示の画面は、取っ手の右クリックで開きます。
+固定(pin)したアプリアイコンは、閉じた状態でも表示します。
+先に「島の表示の設定」の手順1と2を行います。
+
+1. `~/.config/omarchy/shell.json` を控えます。
+
+   ```bash
+   cp ~/.config/omarchy/shell.json ~/.config/omarchy/shell.json.before-tray
+   ```
+
+2. リンクを張り、ウィジェットを有効にします。
+
+   ```bash
+   scripts/link-plugins.sh
+   omarchy bar put taruroma.tray --section centerEnd
+   ```
+
+3. `~/.config/omarchy/shell.json` の `bar.layout` の `centerEnd` と `tray` を、次の内容に書き換えます。
+   `omarchy.tray` は `taruroma.tray` に置き換え、残りの項目は `tray` 区画に移します。
+   項目に設定がある場合(`omarchy.elsewhen` の `cities` など)は、そのまま残します。
+
+   ```json
+   "centerEnd": [
+     { "id": "taruroma.island-cap", "edge": "end" },
+     { "id": "omarchy.spacer" },
+     { "id": "taruroma.island-cap", "edge": "start" },
+     { "id": "taruroma.tray" },
+     { "id": "taruroma.island-cap", "edge": "end" }
+   ],
+   "tray": [
+     { "id": "omarchy.elsewhen" },
+     { "id": "omarchy.weather" },
+     { "id": "omarchy.system-update" },
+     { "id": "omarchy.camera" },
+     { "id": "omarchy.keyboard-layout" },
+     { "id": "omarchy.bluetooth" },
+     { "id": "omarchy.mv7plus" },
+     { "id": "omarchy.audio" },
+     { "id": "omarchy.network" },
+     { "id": "omarchy.monitor" },
+     { "id": "omarchy.power" }
+   ]
+   ```
+
+元に戻すには、控えたファイルを書き戻します。
+
+```bash
+cp ~/.config/omarchy/shell.json.before-tray ~/.config/omarchy/shell.json
+```
+
+バーの文字色がテーマの色と異なる場合(明るい壁紙の上の透明なバーなど)は、`tray` 区画のアイコンをテーマの色に塗り直します。
+その間は、警告色なども同じ色になります。
+
+閉じている間は、カメラの使用中と更新の通知も見えません。
 
 ### AI バーの通知の記録
 

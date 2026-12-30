@@ -23,7 +23,6 @@ PanelWindow {
   readonly property color themeAccent: Commons.Color.accent
   property string themeColorsText: ""
   property var expandedRows: ({})
-  // Eight text lines hold the branch, the session name and the body, and the rest holds the headings, the gaps and the padding.
   readonly property int rowHeight: Style.space(90) + Math.ceil(rowTextMetrics.height) * 8
 
   onThemeAccentChanged: themeColors.reload()
@@ -324,7 +323,6 @@ PanelWindow {
           text: row.session.target
           font.pixelSize: sidebar.rowNoteSize
           wrapMode: Text.WrapAnywhere
-          // A command holds at most 2000 characters, so this many lines shows all of it.
           maximumLineCount: row.expanded ? 2000 : 3
           elide: Text.ElideRight
         }

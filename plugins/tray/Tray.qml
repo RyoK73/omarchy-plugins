@@ -12,7 +12,7 @@ import "TrayModel.js" as TrayModel
 
 BarWidget {
   id: root
-  moduleName: "taruroma.tray"
+  moduleName: "ryok73.tray"
 
   property bool expanded: false
   property bool managePopupOpen: false

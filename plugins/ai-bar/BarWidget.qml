@@ -9,7 +9,7 @@ import "NotificationList.js" as NotificationList
 
 BarWidget {
   id: root
-  moduleName: "taruroma.aibar"
+  moduleName: "ryok73.aibar"
 
   readonly property string glyphRobot: "\u{F06A9}"
   readonly property string glyphUntilReset: "\u{F051F}"
@@ -22,7 +22,7 @@ BarWidget {
   readonly property var view: Model.usageView(usageText, nowMs)
 
   readonly property string glyphBell: "\u{F009A}"
-  readonly property string stateDir: stateHome + "/taruroma-aibar"
+  readonly property string stateDir: stateHome + "/ryok73-aibar"
   readonly property string sidebarStatePath: stateDir + "/sidebar.json"
 
   property string notificationText: ""
@@ -69,7 +69,7 @@ BarWidget {
   Process {
     id: sidebarWriter
     onExited: function(exitCode) {
-      if (exitCode !== 0) console.warn("taruroma.aibar: saving the sidebar state exited with code " + exitCode)
+      if (exitCode !== 0) console.warn("ryok73.aibar: saving the sidebar state exited with code " + exitCode)
       else root.broadcast("reloadSidebarState")
     }
   }
@@ -79,7 +79,7 @@ BarWidget {
     command: NotificationList.readCommand(root.stateDir + "/sessions")
     stdout: StdioCollector { id: notificationOutput }
     onExited: function(exitCode) {
-      if (exitCode !== 0) console.warn("taruroma.aibar: reading the notifications exited with code " + exitCode)
+      if (exitCode !== 0) console.warn("ryok73.aibar: reading the notifications exited with code " + exitCode)
       else root.notificationText = notificationOutput.text
       if (!root.notificationTextOutdated) return
       root.notificationTextOutdated = false
@@ -168,9 +168,9 @@ BarWidget {
   Process {
     id: updateProcess
     // Each monitor runs its own widget, so flock serializes the runs against the rate-limited endpoint and lets the later run reuse the fresh cache.
-    command: ["flock", (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/taruroma.aibar.lock", "omarchy-agent-usage-update", "claude"]
+    command: ["flock", (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/ryok73.aibar.lock", "omarchy-agent-usage-update", "claude"]
     onExited: function(exitCode) {
-      if (exitCode !== 0) console.warn("taruroma.aibar: the usage update exited with code " + exitCode)
+      if (exitCode !== 0) console.warn("ryok73.aibar: the usage update exited with code " + exitCode)
       usageFile.reload()
     }
   }

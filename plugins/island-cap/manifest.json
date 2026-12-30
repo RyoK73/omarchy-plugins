@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "taruroma.island-cap",
+  "id": "ryok73.island-cap",
   "name": "Island Cap",
   "version": "0.1.0",
-  "author": "taruroma",
+  "author": "ryok73",
   "description": "The rounded end of an island on the bar.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },

@@ -56,7 +56,7 @@ const sandbox = (t) => {
     assert.equal(result.status, 0, result.stderr);
   };
 
-  const sessionsDir = path.join(stateHome, "taruroma-aibar", "sessions");
+  const sessionsDir = path.join(stateHome, "ryok73-aibar", "sessions");
   const stateFile = path.join(sessionsDir, "session-1.json");
   const read = (file = stateFile) => JSON.parse(fs.readFileSync(file, "utf8"));
   const seed = (over) => {
@@ -132,7 +132,7 @@ test("通知を記録するとき、所有者だけが読める権限で保存�
 
 test("保存先を作れないとき、何も書かず、終了コード0になる", (t) => {
   const box = sandbox(t);
-  fs.writeFileSync(path.join(box.env.XDG_STATE_HOME, "taruroma-aibar"), "");
+  fs.writeFileSync(path.join(box.env.XDG_STATE_HOME, "ryok73-aibar"), "");
   const before = box.entries();
   box.run(box.stop("終わりました。"));
 
@@ -147,7 +147,7 @@ test("XDG_STATE_HOMEがないとき、HOMEの.local/stateの下に記録する",
     box.home,
     ".local",
     "state",
-    "taruroma-aibar",
+    "ryok73-aibar",
     "sessions",
     "session-1.json",
   );

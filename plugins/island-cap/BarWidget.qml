@@ -4,7 +4,7 @@ import qs.Commons
 
 BarWidget {
   id: root
-  moduleName: "taruroma.island-cap"
+  moduleName: "ryok73.island-cap"
 
   readonly property string edge: setting("edge", "start") === "end" ? "end" : "start"
   readonly property real islandHeight: barSize - Style.space(10)

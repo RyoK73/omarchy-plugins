@@ -8,7 +8,7 @@ import "Model.js" as Model
 
 BarWidget {
   id: root
-  moduleName: "taruroma.musicbar"
+  moduleName: "ryok73.musicbar"
 
   readonly property real labelMaxWidth: Style.space(260)
 

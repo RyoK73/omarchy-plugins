@@ -37,7 +37,7 @@ const sessionFile = (sessionId) => {
     process.env.XDG_STATE_HOME || path.join(os.homedir(), ".local", "state");
   return path.join(
     stateHome,
-    "taruroma-aibar",
+    "ryok73-aibar",
     "sessions",
     `${sessionId}.json`,
   );

@@ -37,7 +37,7 @@ PanelWindow {
   implicitWidth: 400
   exclusiveZone: 400
   color: "transparent"
-  WlrLayershell.namespace: "taruroma-aibar-sidebar"
+  WlrLayershell.namespace: "ryok73-aibar-sidebar"
 
   function kindGlyph(kind) {
     if (kind === "waiting") return "\u{F02D7}"
@@ -97,7 +97,7 @@ PanelWindow {
       interval: 3000
       running: runner.running
       onTriggered: {
-        console.warn("taruroma.aibar: " + runner.command[0] + " timed out")
+        console.warn("ryok73.aibar: " + runner.command[0] + " timed out")
         runner.successHandler = null
         runner.signal(9)
       }
@@ -107,7 +107,7 @@ PanelWindow {
     onExited: function(exitCode) {
       const handler = runner.successHandler
       runner.successHandler = null
-      if (exitCode !== 0) console.warn("taruroma.aibar: " + runner.command[0] + " exited with code " + exitCode)
+      if (exitCode !== 0) console.warn("ryok73.aibar: " + runner.command[0] + " exited with code " + exitCode)
       else if (handler) Qt.callLater(handler, output.text)
     }
   }

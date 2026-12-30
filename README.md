@@ -246,7 +246,7 @@ hook の実行には、Node.js が必要です。
    既存の hook は削除せず、同じイベントがある場合は、その配列に要素を追加します。
    プラグインのリンクがない環境では、このコマンドは何もしません。
    dotfiles で管理している `~/.claude/settings.json` を使う場合は、dotfiles 側にも同じ変更が必要です。
-   以前の設定がある場合は、コマンドのファイル名を変え、`PreToolUse` の `matcher` を外し、`SubagentStart` を追加します。
+   以前の設定がある場合は、コマンドのファイル名を変え、`PreToolUse` の `matcher` を `AskUserQuestion` にし、`SubagentStart` の項目を削除します。
 
    ```json
    {
@@ -264,17 +264,7 @@ hook の実行には、Node.js が必要です。
        ],
        "PreToolUse": [
          {
-           "hooks": [
-             {
-               "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
-               "timeout": 5
-             }
-           ]
-         }
-       ],
-       "SubagentStart": [
-         {
+           "matcher": "AskUserQuestion",
            "hooks": [
              {
                "type": "command",
@@ -381,8 +371,8 @@ herdr の外で動くセッションは表示しません。
 | 承認待ち | 赤                   | ツール名と対象                   |
 | エラー   | 赤                   | エラーの内容                     |
 | 質問あり | 黄                   | 質問の文                         |
-| 指示待ち | 緑                   | 返答の冒頭。なければ依頼の冒頭   |
-| 実行中   | テーマの青           | 直近のツール名と対象、または依頼 |
+| 指示待ち | 緑                   | 返答の冒頭                       |
+| 実行中   | テーマの青           | なし                             |
 | 不明     | 薄い色               | なし                             |
 
 各行には、状態と経過時間、ディレクトリ名、ブランチ、セッション名、本文を表示します。

@@ -27,6 +27,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Commons
 import qs.Commons as Commons
+import "../ryok73.shared"
 
 PopupWindow {
   id: root

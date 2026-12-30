@@ -1,6 +1,7 @@
 import QtQuick
 import qs.Ui
 import qs.Commons
+import "../ryok73.shared"
 
 BarWidget {
   id: root

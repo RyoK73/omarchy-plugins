@@ -9,6 +9,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "TrayModel.js" as TrayModel
+import "../ryok73.shared"
 
 BarWidget {
   id: root

@@ -2,7 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// Every plugin that draws an island holds an identical copy, because each plugin is linked on its own.
+// Each plugin is linked on its own, so every plugin that draws an island imports this shared directory to use one definition.
 Item {
   id: root
 

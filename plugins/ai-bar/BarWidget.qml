@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
 import "SessionList.js" as SessionList
+import "../ryok73.shared"
 
 BarWidget {
   id: root

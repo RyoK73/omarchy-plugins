@@ -10,6 +10,5 @@
   "stateError": "エラー",
   "stateUnknown": "不明",
   "clickToFocus": "クリックでこのターミナルへ移動",
-  "runningCounts": "サブエージェント %1 · ツール %2回",
   "resetsAt": "リセット %1"
 }

@@ -211,7 +211,7 @@ PanelWindow {
     // The list shrinks before the Repeater removes the delegate, so the index can point past the end for a moment.
     readonly property var session: sidebar.sessions.items[index] ?? ({
       paneId: "", state: "unknown", dirName: "", branch: "", name: "", body: "",
-      tool: "", target: "", elapsedText: "", subagentCount: 0, toolCount: 0
+      tool: "", target: "", elapsedText: ""
     })
     readonly property color stateColor: sidebar.stateColor(session.state)
     readonly property string rowKey: session.paneId + "\n" + session.body
@@ -356,11 +356,7 @@ PanelWindow {
         anchors.right: footer.collapsible ? toggle.left : parent.right
         anchors.rightMargin: footer.collapsible ? Style.space(8) : 0
         anchors.verticalCenter: parent.verticalCenter
-        text: {
-          if (row.session.state === "approval" || row.session.state === "question") return sidebar.strings.t("clickToFocus")
-          if (row.session.state === "running") return sidebar.strings.t("runningCounts").arg(row.session.subagentCount).arg(row.session.toolCount)
-          return ""
-        }
+        text: row.session.state === "approval" || row.session.state === "question" ? sidebar.strings.t("clickToFocus") : ""
         font.pixelSize: sidebar.rowNoteSize
         wrapMode: Text.Wrap
         opacity: sidebar.barWidget.secondaryOpacity

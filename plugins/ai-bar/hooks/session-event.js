@@ -39,15 +39,11 @@ const toolFields = (input) => ({
 });
 
 const eventFields = {
-  UserPromptSubmit: (input) => ({
-    text: truncate(headLines(input.prompt)),
-    cwd: input.cwd,
-  }),
+  UserPromptSubmit: (input) => ({ cwd: input.cwd }),
   PreToolUse: toolFields,
   PermissionRequest: toolFields,
   PostToolUse: toolFields,
   PostToolUseFailure: toolFields,
-  SubagentStart: () => ({}),
   Stop: (input) => ({
     text: truncate(headLines(input.last_assistant_message)),
     cwd: input.cwd,

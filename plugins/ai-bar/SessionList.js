@@ -177,11 +177,6 @@ function currentEnd(lines) {
 }
 
 function stateView(status, lines) {
-  var prompt = findLast(lines, function (line) {
-    return line.event === "UserPromptSubmit";
-  });
-  var promptText = prompt ? prompt.text : "";
-
   if (status === "blocked") {
     var confirmation = pendingConfirmation(lines);
     return {
@@ -203,19 +198,15 @@ function stateView(status, lines) {
       return { state: "error", body: end.text, since: end };
     return {
       state: "ready",
-      body: (end && end.event === "Stop" && end.text) || promptText,
+      body: end && end.event === "Stop" ? end.text : "",
       since: end,
     };
   }
   if (status === "working") {
-    var tool = findLast(lines, function (line) {
-      return line.event === "PreToolUse";
+    var prompt = findLast(lines, function (line) {
+      return line.event === "UserPromptSubmit";
     });
-    return {
-      state: "running",
-      body: tool ? tool.text : promptText,
-      since: prompt,
-    };
+    return { state: "running", body: "", since: prompt };
   }
   return { state: "unknown", body: "", since: null };
 }
@@ -233,11 +224,6 @@ function sessionItem(agent, record, nowMs) {
   var view = stateView(agent.agent_status, lines);
   var parsed = view.since ? Date.parse(view.since.at) : NaN;
   var sinceMs = isNaN(parsed) ? null : parsed;
-  function countOf(event) {
-    return lines.filter(function (line) {
-      return line.event === event;
-    }).length;
-  }
   var body = String(view.body || "");
   var tool = String(view.tool || "");
   var branched = findLast(lines, function (line) {
@@ -254,8 +240,6 @@ function sessionItem(agent, record, nowMs) {
     target: tool && body.indexOf(tool + ": ") === 0 ? body.slice(tool.length + 2) : "",
     sinceMs: sinceMs,
     elapsedText: elapsedText(sinceMs, nowMs),
-    subagentCount: countOf("SubagentStart"),
-    toolCount: countOf("PreToolUse"),
   };
 }
 

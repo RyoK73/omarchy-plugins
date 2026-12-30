@@ -100,8 +100,8 @@ test("プロンプトを送信すると、前の依頼の記録が消え、依�
   box.run(box.prompt("次の依頼"));
 
   assert.deepEqual(
-    box.lines().map(({ event, text }) => ({ event, text })),
-    [{ event: "UserPromptSubmit", text: "次の依頼" }],
+    box.lines().map((line) => line.event),
+    ["UserPromptSubmit"],
   );
 });
 

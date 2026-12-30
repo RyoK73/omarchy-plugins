@@ -168,21 +168,17 @@ test("blockedで直近の確認がAskUserQuestionのとき、質問ありと表�
 });
 
 test("記録に途中で切れた行があるとき、その行を読み飛ばす", (t) => {
-  const tool = event("w1:p1", "PreToolUse", 2, {
-    tool: "Read",
-    text: "Read: README.md",
-  });
-  const view = viewOf(t, [agent("w1:p1", "working")], {
+  const view = viewOf(t, [agent("w1:p1", "idle")], {
     "a.jsonl":
       jsonLines([prompt("w1:p1", 1, "依頼")]) +
-      '{"event":"PreTool\n' +
-      jsonLines([tool]) +
-      '{"event":"PreTool',
+      '{"event":"Sto\n' +
+      jsonLines([stop("w1:p1", 2, "終わりました。")]) +
+      '{"event":"Sto',
   });
 
   assert.deepEqual(
-    view.items.map(({ body, toolCount }) => ({ body, toolCount })),
-    [{ body: "Read: README.md", toolCount: 1 }],
+    view.items.map((item) => item.body),
+    ["終わりました。"],
   );
 });
 

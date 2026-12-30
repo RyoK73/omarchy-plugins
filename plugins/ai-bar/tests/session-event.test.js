@@ -53,23 +53,22 @@ test("StopFailureのとき、エラーの内容を記録する", () => {
   );
 });
 
-const headCases = [
-  ["Stop", "last_assistant_message", "返答"],
-  ["UserPromptSubmit", "prompt", "依頼"],
-];
-
-for (const [name, key, label] of headCases) {
-  test(`${name}の${label}が複数行のとき、空でない先頭2行を記録する`, () => {
-    const line = lineOf(name, {
-      [key]: "\n1行目\r\n\n   \n2行目\n3行目",
-    });
-
-    assert.equal(line.text, "1行目\n2行目");
+test("Stopの返答が複数行のとき、空でない先頭2行を記録する", () => {
+  const line = lineOf("Stop", {
+    last_assistant_message: "\n1行目\r\n\n   \n2行目\n3行目",
   });
 
-  test(`${name}の${label}が200コードポイントを超えるとき、先頭の200コードポイントを記録する`, () => {
-    const line = lineOf(name, { [key]: "𠮷".repeat(201) });
+  assert.equal(line.text, "1行目\n2行目");
+});
 
-    assert.equal(line.text, "𠮷".repeat(200));
-  });
-}
+test("Stopの返答が200コードポイントを超えるとき、先頭の200コードポイントを記録する", () => {
+  const line = lineOf("Stop", { last_assistant_message: "𠮷".repeat(201) });
+
+  assert.equal(line.text, "𠮷".repeat(200));
+});
+
+test("UserPromptSubmitのとき、依頼の内容は記録しない", () => {
+  const line = lineOf("UserPromptSubmit", { prompt: "依頼" });
+
+  assert.equal(line.text, undefined);
+});

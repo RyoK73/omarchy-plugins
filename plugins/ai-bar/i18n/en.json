@@ -10,6 +10,5 @@
   "stateError": "Error",
   "stateUnknown": "Unknown",
   "clickToFocus": "Click to open this terminal",
-  "runningCounts": "Subagents %1 · Tool calls %2",
   "resetsAt": "Resets %1"
 }

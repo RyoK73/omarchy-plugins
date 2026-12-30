@@ -71,8 +71,8 @@ const viewOf = (t, statuses, files) => {
   );
 };
 
-const older = [event("UserPromptSubmit", 1, { text: "古い依頼" })];
-const newer = [event("UserPromptSubmit", 2, { text: "新しい依頼" })];
+const older = [event("Stop", 1, { text: "古い返答" })];
+const newer = [event("Stop", 2, { text: "新しい返答" })];
 
 for (const [readOrder, files] of [
   ["先", { "a.jsonl": newer, "b.jsonl": older }],
@@ -81,7 +81,7 @@ for (const [readOrder, files] of [
   test(`同じpaneIdの記録が2つあり新しい記録を${readOrder}に読むとき、新しい記録を使う`, (t) => {
     const view = viewOf(t, { "w1:p1": "idle" }, files);
 
-    assert.equal(view.items[0].body, "新しい依頼");
+    assert.equal(view.items[0].body, "新しい返答");
   });
 }
 
@@ -225,17 +225,31 @@ for (const end of ["Stop", "StopFailure", "Interrupt"]) {
 
 const stop = event("Stop", 3, { text: "返答の冒頭" });
 
-test("Stopのあとメインのツール実行があるとき、その終了は取り消され、本文は依頼の冒頭になる", (t) => {
+test("Stopのあとメインのツール実行があるとき、その終了は取り消され、本文は表示しない", (t) => {
   const item = itemOf(t, "idle", [
     prompt,
     stop,
-    event("PreToolUse", 4, bashPush),
+    event("PostToolUse", 4, bashPush),
   ]);
 
   assert.deepEqual(item, {
     state: "ready",
-    body: "依頼の冒頭",
+    body: "",
     sinceMs: null,
+  });
+});
+
+test("実行中のとき、本文は表示せず、起点は依頼の時刻になる", (t) => {
+  const item = itemOf(t, "working", [
+    prompt,
+    event("PreToolUse", 2, bashPush),
+    permission,
+  ]);
+
+  assert.deepEqual(item, {
+    state: "running",
+    body: "",
+    sinceMs: Date.parse(at(1)),
   });
 });
 
@@ -268,12 +282,12 @@ for (const status of ["idle", "done"]) {
     });
   });
 
-  test(`Interruptで終了して${status}のとき、指示待ちと表示し、本文は依頼の冒頭になる`, (t) => {
+  test(`Interruptで終了して${status}のとき、指示待ちと表示し、本文は表示しない`, (t) => {
     const item = itemOf(t, status, [prompt, event("Interrupt", 3)]);
 
     assert.deepEqual(item, {
       state: "ready",
-      body: "依頼の冒頭",
+      body: "",
       sinceMs: Date.parse(at(3)),
     });
   });

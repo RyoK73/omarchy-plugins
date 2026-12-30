@@ -11,8 +11,9 @@ var stateRanks = {
   unknown: 4,
 };
 
+var signatureEnd = "\x1d";
 var readScript =
-  'for f in "$1"/*.jsonl; do [ -f "$f" ] || continue; printf \'\\036\'; cat -- "$f" 2>/dev/null; done; exit 0';
+  's=$(stat -c \'%n %i %s %y\' -- "$1"/*.jsonl 2>/dev/null); [ "$s" = "$2" ] && exit 0; printf \'%s\\035\' "$s"; for f in "$1"/*.jsonl; do [ -f "$f" ] || continue; printf \'\\036\'; cat -- "$f" 2>/dev/null; done; exit 0';
 var writeScript =
   'umask 077; mkdir -p -- "$1" && printf %s "$3" > "$2.$$.tmp" && mv -f -- "$2.$$.tmp" "$2"';
 
@@ -31,8 +32,17 @@ function runningColor(themeColorsText) {
   return match ? match[1] : "#8fb8de";
 }
 
-function readCommand(dir) {
-  return ["sh", "-c", readScript, "sh", dir];
+function readCommand(dir, signature) {
+  return ["sh", "-c", readScript, "sh", dir, signature || ""];
+}
+
+function splitRead(output) {
+  var end = output.indexOf(signatureEnd);
+  if (end < 0) return null;
+  return {
+    signature: output.slice(0, end),
+    records: output.slice(end + 1),
+  };
 }
 
 function writeSidebarCommand(dir, file, text) {
@@ -258,11 +268,14 @@ function compareItems(a, b) {
   return b.sinceMs - a.sinceMs;
 }
 
-function sessionView(agentListText, recordsText, nowMs) {
+function sessionView(agentListText, recordsOrText, nowMs) {
   var response = parseJson(agentListText);
   var agents = response && response.result ? response.result.agents : null;
   var failed = !Array.isArray(agents);
-  var records = recordsByPane(recordsText);
+  var records =
+    typeof recordsOrText === "string"
+      ? recordsByPane(recordsOrText)
+      : recordsOrText;
   var items = (failed ? [] : agents)
     .filter(function (agent) {
       return agent && typeof agent.pane_id === "string";
@@ -359,6 +372,8 @@ function terminalWindowAddress(psText, clientsText) {
 if (typeof module !== "undefined") {
   module.exports = {
     readCommand: readCommand,
+    splitRead: splitRead,
+    recordsByPane: recordsByPane,
     runningColor: runningColor,
     sessionView: sessionView,
     openScreen: openScreen,

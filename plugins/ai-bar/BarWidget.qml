@@ -27,9 +27,11 @@ BarWidget {
 
   property var agentListText: null
   property string sessionRecordsText: ""
+  property string sessionRecordsSignature: ""
   property real sessionNowMs: Date.now()
   readonly property bool sessionsLoaded: agentListText !== null
-  readonly property var sessions: SessionList.sessionView(agentListText, sessionRecordsText, sessionNowMs)
+  readonly property var sessionRecords: SessionList.recordsByPane(sessionRecordsText)
+  readonly property var sessions: SessionList.sessionView(agentListText, sessionRecords, sessionNowMs)
 
   property var savedSidebar: null
   readonly property var barScreen: QsWindow.window ? QsWindow.window.screen : null
@@ -79,11 +81,17 @@ BarWidget {
 
   Process {
     id: sessionRecordsReader
-    command: SessionList.readCommand(root.stateDir + "/events")
+    command: SessionList.readCommand(root.stateDir + "/events", root.sessionRecordsSignature)
     stdout: StdioCollector { id: sessionRecordsOutput }
     onExited: function(exitCode) {
-      if (exitCode !== 0) console.warn("ryok73.aibar: reading the session records exited with code " + exitCode)
-      else root.sessionRecordsText = sessionRecordsOutput.text
+      if (exitCode !== 0) {
+        console.warn("ryok73.aibar: reading the session records exited with code " + exitCode)
+        return
+      }
+      const read = SessionList.splitRead(sessionRecordsOutput.text)
+      if (read === null) return
+      root.sessionRecordsSignature = read.signature
+      root.sessionRecordsText = read.records
     }
   }
 

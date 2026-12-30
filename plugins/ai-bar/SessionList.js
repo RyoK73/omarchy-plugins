@@ -24,6 +24,13 @@ function parseJson(text) {
   }
 }
 
+function runningColor(themeColorsText) {
+  var match = /^\s*blue\s*=\s*"(#[0-9a-fA-F]{6})"/m.exec(
+    String(themeColorsText || ""),
+  );
+  return match ? match[1] : "#8fb8de";
+}
+
 function readCommand(dir) {
   return ["sh", "-c", readScript, "sh", dir];
 }
@@ -173,6 +180,10 @@ function stateView(status, lines) {
           ? "question"
           : "approval",
       body: confirmation ? confirmation.text : "",
+      tool:
+        confirmation && confirmation.tool !== "AskUserQuestion"
+          ? confirmation.tool
+          : "",
       since: confirmation,
     };
   }
@@ -217,12 +228,20 @@ function sessionItem(agent, record, nowMs) {
       return line.event === event;
     }).length;
   }
+  var body = String(view.body || "");
+  var tool = String(view.tool || "");
+  var branched = findLast(lines, function (line) {
+    return Boolean(line.branch);
+  });
   return {
     paneId: agent.pane_id,
     state: view.state,
     dirName: baseName(agent.cwd),
+    branch: branched ? String(branched.branch) : "",
     name: String(agent.name || agent.terminal_title_stripped || ""),
-    body: String(view.body || ""),
+    body: body,
+    tool: tool,
+    target: tool && body.indexOf(tool + ": ") === 0 ? body.slice(tool.length + 2) : "",
     sinceMs: sinceMs,
     elapsedText: elapsedText(sinceMs, nowMs),
     subagentCount: countOf("SubagentStart"),
@@ -340,6 +359,7 @@ function terminalWindowAddress(psText, clientsText) {
 if (typeof module !== "undefined") {
   module.exports = {
     readCommand: readCommand,
+    runningColor: runningColor,
     sessionView: sessionView,
     openScreen: openScreen,
     clickBar: clickBar,

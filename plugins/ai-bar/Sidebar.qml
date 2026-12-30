@@ -20,6 +20,14 @@ PanelWindow {
   readonly property int rowNoteSize: Math.round(Style.font.body * 0.67)
   readonly property color questionColor: "#ffd60a"
   readonly property color readyColor: "#32d74b"
+  readonly property color themeAccent: Commons.Color.accent
+  property string themeColorsText: ""
+  property var expandedRows: ({})
+  // Eight text lines hold the branch, the session name and the body, and the rest holds the headings, the gaps and the padding.
+  readonly property int rowHeight: Style.space(90) + Math.ceil(rowTextMetrics.height) * 8
+
+  onThemeAccentChanged: themeColors.reload()
+  onVisibleChanged: if (visible) themeColors.reload()
 
   screen: barWidget.barScreen
   visible: barWidget.sidebarOpen
@@ -60,8 +68,32 @@ PanelWindow {
     if (state === "approval" || state === "error") return Commons.Color.urgent
     if (state === "question") return questionColor
     if (state === "ready") return readyColor
-    if (state === "running") return Commons.Color.accent
+    if (state === "running") return SessionList.runningColor(themeColorsText)
     return Qt.alpha(Commons.Color.popups.text, barWidget.secondaryOpacity)
+  }
+
+  function toggleRow(rowKey) {
+    const next = Object.assign({}, expandedRows)
+    if (next[rowKey]) delete next[rowKey]
+    else next[rowKey] = true
+    expandedRows = next
+  }
+
+  // Omarchy exposes no blue in Commons.Color, so the sidebar reads it from the theme file.
+  FileView {
+    id: themeColors
+    path: Quickshell.env("HOME") + "/.local/state/omarchy/current/theme/colors.toml"
+    watchChanges: true
+    printErrors: false
+    onLoaded: sidebar.themeColorsText = text()
+    onLoadFailed: sidebar.themeColorsText = ""
+    onFileChanged: reload()
+  }
+
+  FontMetrics {
+    id: rowTextMetrics
+    font.family: sidebar.fontFamily
+    font.pixelSize: sidebar.rowTextSize
   }
 
   function focusSession(paneId) {
@@ -179,12 +211,15 @@ PanelWindow {
 
     // The list shrinks before the Repeater removes the delegate, so the index can point past the end for a moment.
     readonly property var session: sidebar.sessions.items[index] ?? ({
-      paneId: "", state: "unknown", dirName: "", name: "", body: "",
-      elapsedText: "", subagentCount: 0, toolCount: 0
+      paneId: "", state: "unknown", dirName: "", branch: "", name: "", body: "",
+      tool: "", target: "", elapsedText: "", subagentCount: 0, toolCount: 0
     })
     readonly property color stateColor: sidebar.stateColor(session.state)
+    readonly property string rowKey: session.paneId + "\n" + session.body
+    readonly property bool expanded: sidebar.expandedRows[rowKey] === true
+    readonly property bool hasCommand: session.tool !== ""
 
-    height: content.implicitHeight + Style.space(12) * 2
+    height: Math.max(sidebar.rowHeight, content.implicitHeight + footer.height + Style.space(12) * 2 + Style.space(8))
     radius: Style.space(14)
     color: rowMouse.containsMouse
       ? Style.hoverFillFor(Commons.Color.popups.text, Commons.Color.accent)
@@ -210,32 +245,93 @@ PanelWindow {
 
       Item {
         width: parent.width
-        height: Math.max(title.implicitHeight, status.implicitHeight)
-
-        SidebarText {
-          id: title
-          anchors.left: parent.left
-          anchors.right: status.left
-          anchors.rightMargin: Style.space(12)
-          anchors.verticalCenter: parent.verticalCenter
-          text: [row.session.dirName, row.session.name].filter(Boolean).join(" / ")
-          font.pixelSize: sidebar.rowTitleSize
-          font.bold: true
-          elide: Text.ElideRight
-        }
+        height: Math.max(status.implicitHeight, elapsed.implicitHeight)
 
         SidebarText {
           id: status
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          text: sidebar.stateGlyph(row.session.state) + " " + sidebar.stateLabel(row.session.state)
+          font.pixelSize: sidebar.rowTitleSize
+          font.bold: true
+          color: row.stateColor
+        }
+
+        SidebarText {
+          id: elapsed
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
-          text: [sidebar.stateGlyph(row.session.state), sidebar.stateLabel(row.session.state), row.session.elapsedText].filter(Boolean).join(" ")
-          font.pixelSize: sidebar.rowTitleSize
-          color: row.stateColor
+          text: row.session.elapsedText
+          font.pixelSize: sidebar.rowTextSize
+          opacity: sidebar.barWidget.secondaryOpacity
         }
       }
 
       SidebarText {
+        width: parent.width
+        text: row.session.dirName
+        font.pixelSize: sidebar.rowTitleSize
+        font.bold: true
+        elide: Text.ElideRight
+      }
+
+      SidebarText {
+        visible: row.session.branch !== ""
+        width: parent.width
+        text: "\u{F062C} " + row.session.branch
+        font.pixelSize: sidebar.rowTextSize
+        opacity: sidebar.barWidget.secondaryOpacity
+        elide: Text.ElideRight
+      }
+
+      SidebarText {
+        visible: row.session.name !== ""
+        width: parent.width
+        text: row.session.name
+        font.pixelSize: sidebar.rowTextSize
+        opacity: sidebar.barWidget.secondaryOpacity
+        elide: Text.ElideRight
+      }
+
+      Rectangle {
         visible: row.session.body !== ""
+        width: parent.width
+        height: 1
+        color: Qt.alpha(Commons.Color.popups.text, 0.2)
+      }
+
+      SidebarText {
+        visible: row.hasCommand
+        width: parent.width
+        text: row.session.tool
+        font.pixelSize: sidebar.rowTextSize
+        elide: Text.ElideRight
+      }
+
+      Rectangle {
+        visible: row.hasCommand && row.session.target !== ""
+        width: parent.width
+        height: command.implicitHeight + Style.space(8) * 2
+        radius: Style.space(8)
+        color: Qt.alpha(Commons.Color.popups.text, 0.08)
+
+        SidebarText {
+          id: command
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.top: parent.top
+          anchors.margins: Style.space(8)
+          text: row.session.target
+          font.pixelSize: sidebar.rowNoteSize
+          wrapMode: Text.WrapAnywhere
+          // A command holds at most 2000 characters, so this many lines shows all of it.
+          maximumLineCount: row.expanded ? 2000 : 3
+          elide: Text.ElideRight
+        }
+      }
+
+      SidebarText {
+        visible: !row.hasCommand && row.session.body !== ""
         width: parent.width
         text: row.session.body
         font.pixelSize: sidebar.rowTextSize
@@ -243,23 +339,43 @@ PanelWindow {
         maximumLineCount: 3
         elide: Text.ElideRight
       }
+    }
+
+    Item {
+      id: footer
+      readonly property bool collapsible: row.hasCommand && (command.truncated || row.expanded)
+
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.margins: Style.space(12)
+      height: Math.max(note.visible ? note.implicitHeight : 0, collapsible ? toggle.height : 0)
 
       SidebarText {
-        visible: row.session.state === "approval" || row.session.state === "question"
-        width: parent.width
-        text: sidebar.strings.t("clickToFocus")
+        id: note
+        visible: text !== ""
+        anchors.left: parent.left
+        anchors.right: footer.collapsible ? toggle.left : parent.right
+        anchors.rightMargin: footer.collapsible ? Style.space(8) : 0
+        anchors.verticalCenter: parent.verticalCenter
+        text: {
+          if (row.session.state === "approval" || row.session.state === "question") return sidebar.strings.t("clickToFocus")
+          if (row.session.state === "running") return sidebar.strings.t("runningCounts").arg(row.session.subagentCount).arg(row.session.toolCount)
+          return ""
+        }
         font.pixelSize: sidebar.rowNoteSize
         wrapMode: Text.Wrap
         opacity: sidebar.barWidget.secondaryOpacity
       }
 
-      SidebarText {
-        visible: row.session.state === "running"
-        width: parent.width
-        text: sidebar.strings.t("runningCounts").arg(row.session.subagentCount).arg(row.session.toolCount)
-        font.pixelSize: sidebar.rowNoteSize
-        wrapMode: Text.Wrap
-        opacity: sidebar.barWidget.secondaryOpacity
+      RaisedButton {
+        id: toggle
+        visible: footer.collapsible
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        iconText: row.expanded ? "\u{F0143}" : "\u{F0140}"
+        fontFamily: sidebar.fontFamily
+        onClicked: sidebar.toggleRow(row.rowKey)
       }
     }
   }

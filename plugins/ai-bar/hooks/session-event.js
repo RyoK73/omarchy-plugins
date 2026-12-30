@@ -1,4 +1,5 @@
 const TEXT_LIMIT = 200;
+const TOOL_TEXT_LIMIT = 2000;
 const TARGET_KEYS = [
   "command",
   "file_path",
@@ -10,7 +11,8 @@ const TARGET_KEYS = [
   "description",
 ];
 
-const truncate = (text) => Array.from(text).slice(0, TEXT_LIMIT).join("");
+const truncate = (text, limit = TEXT_LIMIT) =>
+  Array.from(text).slice(0, limit).join("");
 
 const headLines = (message) =>
   String(message ?? "")
@@ -33,7 +35,7 @@ const toolText = ({ tool_name: toolName = "", tool_input: toolInput }) => {
 
 const toolFields = (input) => ({
   tool: input.tool_name ?? "",
-  text: truncate(toolText(input)),
+  text: truncate(toolText(input), TOOL_TEXT_LIMIT),
 });
 
 const eventFields = {

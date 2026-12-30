@@ -278,6 +278,8 @@ BarWidget {
   Item {
     id: clickArea
     anchors.fill: parent
+    anchors.leftMargin: root.islandMargin
+    anchors.rightMargin: root.islandMargin
 
     function triggerPress(button) {
       if (button === Qt.LeftButton) root.toggleSidebar()

@@ -41,6 +41,8 @@ BarWidget {
   property bool popupOpen: false
   property bool showingVolume: false
 
+  readonly property real openPanelIndicatorWidth: Math.round(row.implicitWidth * 0.55)
+
   Translations { id: strings; directory: Qt.resolvedUrl("i18n") }
 
   // PwObjectTracker keeps the default sink bound, so that its volume and mute state stay readable.

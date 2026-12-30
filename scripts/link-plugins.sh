@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # link-plugins.sh links every plugin directory of this repository into the Omarchy plugins folder.
 # A plugin directory is a directory under plugins/ that holds a manifest.json. Its link is named after the manifest id.
-# It also links plugins/ryok73.shared, which the plugins import and which has no manifest.json.
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

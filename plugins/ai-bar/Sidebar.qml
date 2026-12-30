@@ -379,7 +379,6 @@ PanelWindow {
 
   IslandSurface {
     anchors.fill: parent
-    roundedSide: "both"
     cornerRadius: Style.cornerRadius
   }
 

@@ -97,13 +97,17 @@ BarWidget {
     onTriggered: root.showingVolume = false
   }
 
-  implicitWidth: row.implicitWidth
+  readonly property real islandMargin: vertical ? 0 : island.outerMargin
+  readonly property real contentInset: vertical ? 0 : island.outerMargin + island.padding
+
+  implicitWidth: Math.ceil(row.implicitWidth) + contentInset * 2
   implicitHeight: barSize
 
   IslandSurface {
     id: island
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: root.islandMargin
+    width: parent.width - root.islandMargin * 2
     height: root.barSize - Style.space(10)
   }
 
@@ -117,6 +121,7 @@ BarWidget {
 
   Row {
     id: row
+    x: root.contentInset
     anchors.verticalCenter: island.verticalCenter
     spacing: Style.space(12)
 
@@ -158,7 +163,6 @@ BarWidget {
     // The title scrolls only while it is longer than the room for it, and only while the track plays.
     Item {
       id: titleBox
-      // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
       width: Math.ceil(Math.max(volumeMetrics.width, Math.min(root.labelMaxWidth, labelText.implicitWidth)))
       height: labelText.implicitHeight
       anchors.verticalCenter: parent.verticalCenter

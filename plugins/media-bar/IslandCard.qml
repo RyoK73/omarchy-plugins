@@ -162,7 +162,6 @@ PopupWindow {
 
     IslandSurface {
       anchors.fill: parent
-      roundedSide: "both"
       cornerRadius: Style.space(24)
     }
 

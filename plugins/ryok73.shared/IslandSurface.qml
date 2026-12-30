@@ -2,27 +2,19 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 
-// Each plugin is linked on its own, so every plugin that draws an island imports this shared directory to use one definition.
+// Each plugin is linked on its own, so the plugins import this one definition from a shared directory: https://github.com/RyoK73/omarchy-plugins/issues/35
 Item {
   id: root
 
-  property string roundedSide: "none"
   property real cornerRadius: height / 2
 
-  readonly property bool startRounded: roundedSide === "start" || roundedSide === "both"
-  readonly property bool endRounded: roundedSide === "end" || roundedSide === "both"
-  readonly property real overhangStart: startRounded ? 0 : cornerRadius
-  readonly property real overhangEnd: endRounded ? 0 : cornerRadius
+  readonly property real outerMargin: Style.space(6)
+  readonly property real padding: Math.round(height / 2)
   readonly property real borderWidth: Style.space(2)
   readonly property color baseColor: Commons.Color.popups.background
 
-  clip: true
-
   Rectangle {
-    id: shape
-    x: -root.overhangStart
-    width: root.width + root.overhangStart + root.overhangEnd
-    height: root.height
+    anchors.fill: parent
     radius: root.cornerRadius
     color: root.baseColor
     border.color: Commons.Color.popups.border

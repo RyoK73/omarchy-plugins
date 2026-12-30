@@ -210,19 +210,23 @@ BarWidget {
     onTriggered: root.nowMs = Date.now()
   }
 
-  // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
-  implicitWidth: Math.ceil(row.implicitWidth)
+  readonly property real islandMargin: vertical ? 0 : island.outerMargin
+  readonly property real contentInset: vertical ? 0 : island.outerMargin + island.padding
+
+  implicitWidth: Math.ceil(row.implicitWidth) + contentInset * 2
   implicitHeight: barSize
 
   IslandSurface {
     id: island
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: root.islandMargin
+    width: parent.width - root.islandMargin * 2
     height: root.barSize - Style.space(10)
   }
 
   Row {
     id: row
+    x: root.contentInset
     anchors.verticalCenter: island.verticalCenter
     spacing: Style.space(12)
 

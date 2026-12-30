@@ -265,9 +265,12 @@ BarWidget {
     persistTrayState(p, h)
   }
 
-  visible: pinnedItems.length > 0 || hasDrawer
+  readonly property bool hasContent: pinnedItems.length > 0 || hasDrawer
+  readonly property real contentInset: vertical ? 0 : island.outerMargin + island.padding
+
+  visible: hasContent
   clip: false
-  implicitWidth: root.vertical ? root.barSize : trayContent.implicitWidth
+  implicitWidth: root.vertical ? root.barSize : (hasContent ? Math.ceil(trayContent.implicitWidth) + contentInset * 2 : 0)
   implicitHeight: root.vertical ? trayContent.implicitHeight : root.barSize
 
   Component.onCompleted: revealProgress = drawerOpen ? 1 : 0
@@ -301,20 +304,24 @@ BarWidget {
     if (!span) return null
     return vertical
       ? { x: 0, y: span.start, width: barSize, height: span.length }
-      : { x: span.start, y: 0, width: span.length, height: barSize }
+      : { x: contentInset + span.start, y: 0, width: span.length, height: barSize }
   }
 
   IslandSurface {
+    id: island
     z: -1
     visible: !root.vertical
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: outerMargin
+    width: parent.width - outerMargin * 2
     height: root.barSize - Style.space(10)
   }
 
   Loader {
     id: trayContent
     anchors.fill: parent
+    anchors.leftMargin: root.contentInset
+    anchors.rightMargin: root.contentInset
     // The island hugs the bar's lower edge, so its contents sit lower than the bar's center.
     anchors.topMargin: root.vertical ? 0 : Style.space(5)
     anchors.bottomMargin: root.vertical ? 0 : -Style.space(5)

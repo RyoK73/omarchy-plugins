@@ -9,7 +9,7 @@ Omarchy シェル用のプラグイン集です。
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
 | `plugins/media-bar/`  | `ryok73.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
 | `plugins/island-cap/` | `ryok73.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
-| `plugins/ai-bar/`     | `ryok73.aibar`      | Claude Code の利用率と通知の件数を表示するバーです。クリックで通知のサイドバーを開きます。  |
+| `plugins/ai-bar/`     | `ryok73.aibar`      | Claude Code の利用率と対応待ちの件数を表示するバーです。クリックでサイドバーを開きます。    |
 | `plugins/clock/`      | `ryok73.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
 | `plugins/indicators/` | `ryok73.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
 | `plugins/workspaces/` | `ryok73.workspaces` | ワークスペース番号です。組み込みの `omarchy.workspaces` の複製です。                        |
@@ -230,12 +230,13 @@ cp ~/.config/omarchy/shell.json.before-tray ~/.config/omarchy/shell.json
 
 閉じている間は、カメラの使用中と更新の通知も見えません。
 
-### AI バーの通知の記録
+### AI バーのセッションの記録
 
-AI バーの hook は、対応待ち、完了、エラーになった Claude Code のセッションを記録します。
-記録先は `~/.local/state/ryok73-aibar/sessions/<session_id>.json` です。
-環境変数 `XDG_STATE_HOME` がある場合は、`$XDG_STATE_HOME/ryok73-aibar/sessions/` の下に記録します。
-通知は1セッションにつき1件で、対応すると自動で削除します。
+AI バーの hook は、Claude Code のセッションの出来事を1行ずつ記録します。
+記録先は `~/.local/state/ryok73-aibar/events/<session_id>.jsonl` です。
+環境変数 `XDG_STATE_HOME` がある場合は、`$XDG_STATE_HOME/ryok73-aibar/events/` の下に記録します。
+ファイルは依頼のたびに作り直すため、今の依頼の分だけが残ります。
+セッションが終わると、ファイルを削除します。
 hook の実行には、Node.js が必要です。
 `Interrupt` の hook には、Claude Code v2.1.335 以降が必要です。
 
@@ -244,6 +245,8 @@ hook の実行には、Node.js が必要です。
 2. `~/.claude/settings.json` の `hooks` に、次の項目を追加します。
    既存の hook は削除せず、同じイベントがある場合は、その配列に要素を追加します。
    プラグインのリンクがない環境では、このコマンドは何もしません。
+   dotfiles で管理している `~/.claude/settings.json` を使う場合は、dotfiles 側にも同じ変更が必要です。
+   以前の設定がある場合は、コマンドのファイル名を変え、`PreToolUse` の `matcher` を外し、`SubagentStart` を追加します。
 
    ```json
    {
@@ -253,7 +256,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -261,11 +264,21 @@ hook の実行には、Node.js が必要です。
        ],
        "PreToolUse": [
          {
-           "matcher": "AskUserQuestion",
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "timeout": 5
+             }
+           ]
+         }
+       ],
+       "SubagentStart": [
+         {
+           "hooks": [
+             {
+               "type": "command",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -276,7 +289,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -287,7 +300,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -298,7 +311,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -309,7 +322,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -320,7 +333,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -331,7 +344,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -342,7 +355,7 @@ hook の実行には、Node.js が必要です。
            "hooks": [
              {
                "type": "command",
-               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-notification.js\"; [ ! -f \"$f\" ] || node \"$f\"",
+               "command": "f=\"$HOME/.config/omarchy/plugins/ryok73.aibar/hooks/record-session-event.js\"; [ ! -f \"$f\" ] || node \"$f\"",
                "timeout": 5
              }
            ]
@@ -359,12 +372,22 @@ AI バーをクリックすると、そのモニターの右端にサイドバ�
 開くのは同時に1つで、開閉の状態はシェルを再起動しても残ります。
 
 サイドバーの上部には、利用率、リセットまでの残り時間、リセット日時を表示します。
-下部には、記録した通知を一覧で表示します。
+下部の Agents 欄には、herdr で動いている全セッションを一覧で表示します。
+一覧と状態は `herdr agent list` から、表示する内容は hook の記録から取得します。
+herdr の外で動くセッションは表示しません。
 
+| 状態     | 色                   | 本文                             |
+| -------- | -------------------- | -------------------------------- |
+| 承認待ち | 赤                   | ツール名と対象                   |
+| エラー   | 赤                   | エラーの内容                     |
+| 質問あり | 黄                   | 質問の文                         |
+| 指示待ち | 緑                   | 返答の冒頭。なければ依頼の冒頭   |
+| 実行中   | テーマのアクセント色 | 直近のツール名と対象、または依頼 |
+| 不明     | 薄い色               | なし                             |
+
+- 並び順は、赤、黄、緑、実行中、不明の順です。
+- バーの件数は、赤、黄、緑の合計です。赤がある場合は警告色にします。
 - 行をクリックすると、herdr でそのセッションに切り替え、herdr を表示している端末を前面に出します。
-- herdr の外で動くセッションの行は薄く表示し、クリックしても移動しません。
-- herdr に存在しないセッションの行は、クリックすると削除します。
-- 行のボタンでその通知を、「すべて削除」で全部の通知を削除します。
 
 ### 変更が反映されないとき
 

@@ -8,7 +8,7 @@ Omarchy シェル用のプラグイン集です。
 | ディレクトリ          | プラグイン ID         | 内容                                                                                        |
 | --------------------- | --------------------- | ------------------------------------------------------------------------------------------- |
 | `plugins/media-bar/`  | `ryok73.musicbar`   | 前へ・再生/一時停止・次へと曲名を表示するバーです。曲名のクリックで詳細のカードを開きます。 |
-| `plugins/island-cap/` | `ryok73.island-cap` | 島の丸い端を描くウィジェットです。                                                          |
+| `plugins/ryok73.shared/` | -                  | 各プラグインが読み込む共有の部品です。プラグインではありません。                            |
 | `plugins/ai-bar/`     | `ryok73.aibar`      | Claude Code の利用率と対応待ちの件数を表示するバーです。クリックでサイドバーを開きます。    |
 | `plugins/clock/`      | `ryok73.clock`      | 時刻を強調する時計です。組み込みの `omarchy.clock` の複製です。                             |
 | `plugins/indicators/` | `ryok73.indicators` | 状態の表示です。組み込みの `omarchy.indicators` の複製です。                                |
@@ -19,11 +19,14 @@ Omarchy シェル用のプラグイン集です。
 ## 使い方
 
 プラグインを Omarchy に読み込ませるには、`~/.config/omarchy/plugins/<id>` へシンボリックリンクを張ります。
-次のスクリプトが、`manifest.json` を持つ各ディレクトリを自動でリンクします。
+次のスクリプトが、`manifest.json` を持つ各ディレクトリと `plugins/ryok73.shared/` を自動でリンクします。
 
 ```bash
 scripts/link-plugins.sh
 ```
+
+各プラグインは `ryok73.shared` を読み込むため、単体で配置しても動きません。
+`scripts/link-plugins.sh` で、`~/.config/omarchy/plugins/ryok73.shared` にもリンクを張ってください。
 
 同じ名前のシムリンクが別の場所を指している場合は、警告したあとに置き換えるかを確認します。
 `y` と答えた場合だけ置き換えます。対話できない実行では、置き換えません。
@@ -71,24 +74,7 @@ scripts/link-plugins.sh
    icon-canvas = 26
    ```
 
-2. 端のウィジェットのリンクを張り、有効にします。
-
-   ```bash
-   scripts/link-plugins.sh
-   omarchy bar put ryok73.island-cap --section left
-   ```
-
-3. `~/.config/omarchy/shell.json` の `bar.layout.left` を、次の順に書き換えます。
-   端のウィジェットは2つ置き、`edge` で左右を指定します。
-
-   ```json
-   "left": [
-     { "id": "omarchy.menu" },
-     { "id": "ryok73.island-cap", "edge": "start" },
-     { "id": "ryok73.musicbar" },
-     { "id": "ryok73.island-cap", "edge": "end" }
-   ]
-   ```
+島の両端と島の外側の余白は、各ウィジェットが描きます。区切りのウィジェットは不要です。
 
 ### AI バーの配置
 
@@ -96,8 +82,7 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
 利用率を更新するために、`omarchy-agent-usage-update claude` を15分ごとに実行します。
 いずれかの利用率が80%以上のときは、3分ごとに実行します。
 
-先に「島の表示の設定」の手順1と2を行い、バーの寸法の設定と端のウィジェットの有効化を済ませます。
-メディアバーを使わない場合は、手順2の `--section left` を `--section right` に置き換えます。
+先に「島の表示の設定」の手順1を行い、バーの寸法を設定します。
 
 1. リンクを張り、ウィジェットを有効にします。
 
@@ -106,23 +91,13 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
    omarchy bar put ryok73.aibar --section right
    ```
 
-2. `~/.config/omarchy/shell.json` の `bar.layout.right` で、`ryok73.aibar` を2つの `ryok73.island-cap` で挟みます。
-   あわせて `omarchy.agents` を削除します。
+2. `~/.config/omarchy/shell.json` の `bar.layout.right` から、`omarchy.agents` を削除します。
    削除すると、アカウント操作のパネルはバーから開けなくなります。
-   次の例の3行以外の項目は、そのまま残します。
 
-   ```json
-   "right": [
-     { "id": "ryok73.island-cap", "edge": "start" },
-     { "id": "ryok73.aibar" },
-     { "id": "ryok73.island-cap", "edge": "end" }
-   ]
-   ```
+### ワークスペース、状態の表示、時計の配置
 
-### 中央の島とワークスペースの島の配置
-
-ワークスペースの島を、中央の島のすぐ左に置きます。
-先に「島の表示の設定」の手順1と2を行います。
+時計を中央に置き、その左にワークスペースと状態の表示を置きます。それぞれが1つの島になります。
+先に「島の表示の設定」の手順1を行います。
 
 1. リンクを張り、3つのウィジェットを有効にします。
 
@@ -133,24 +108,16 @@ AI バーは、右端の島に Claude Code の5時間と7日の利用率を表�
    omarchy bar put ryok73.clock --section center
    ```
 
-2. `~/.config/omarchy/shell.json` の `bar.layout` の3区画を、次の順に書き換えます。
-   `centerEnd` は `cap(end)` を先頭に足し、残りの項目はそのまま残します。
+2. `~/.config/omarchy/shell.json` の `bar.layout` の2区画を、次の順に書き換えます。
    `omarchy.indicators`、`omarchy.clock`、`tornikegomareli.spaces` は削除します。
 
    ```json
    "centerBegin": [
-     { "id": "ryok73.island-cap", "edge": "start" },
      { "id": "ryok73.workspaces" },
-     { "id": "ryok73.island-cap", "edge": "end" },
-     { "id": "omarchy.spacer" },
-     { "id": "ryok73.island-cap", "edge": "start" },
      { "id": "ryok73.indicators" }
    ],
    "center": [
      { "id": "ryok73.clock", "format": "MM/dd ddd HH:mm" }
-   ],
-   "centerEnd": [
-     { "id": "ryok73.island-cap", "edge": "end" }
    ]
    ```
 
@@ -172,12 +139,12 @@ Omarchy のメニューの時計の書式の項目は、`ryok73.clock` には効
 
 ### アイコンの島の配置
 
-中央の島の右に、アイコンの島を置きます。
+時計の右に、アイコンの島を置きます。
 閉じた状態では取っ手だけを表示し、取っ手の左クリックで横に広がります。
 もう一度左クリックすると閉じます。
 アプリアイコンの固定と非表示の画面は、取っ手の右クリックで開きます。
 固定(pin)したアプリアイコンは、閉じた状態でも表示します。
-先に「島の表示の設定」の手順1と2を行います。
+先に「島の表示の設定」の手順1を行います。
 
 1. `~/.config/omarchy/shell.json` を控えます。
 
@@ -198,11 +165,7 @@ Omarchy のメニューの時計の書式の項目は、`ryok73.clock` には効
 
    ```json
    "centerEnd": [
-     { "id": "ryok73.island-cap", "edge": "end" },
-     { "id": "omarchy.spacer" },
-     { "id": "ryok73.island-cap", "edge": "start" },
-     { "id": "ryok73.tray" },
-     { "id": "ryok73.island-cap", "edge": "end" }
+     { "id": "ryok73.tray" }
    ],
    "tray": [
      { "id": "omarchy.elsewhen" },
@@ -229,6 +192,30 @@ cp ~/.config/omarchy/shell.json.before-tray ~/.config/omarchy/shell.json
 その間は、警告色なども同じ色になります。
 
 閉じている間は、カメラの使用中と更新の通知も見えません。
+
+### 端専用のウィジェットを使っていた場合の移行
+
+`ryok73.island-cap` は廃止しました。以前の配置を使っている場合は、次の手順で移行します。
+
+1. リンクを張り直し、`ryok73.shared` のリンクを追加します。
+
+   ```bash
+   scripts/link-plugins.sh
+   ```
+
+2. `~/.config/omarchy/shell.json` から、`ryok73.island-cap` の項目と、島の間の `omarchy.spacer` の項目を削除します。
+
+3. 残ったシンボリックリンクを削除します。
+
+   ```bash
+   rm ~/.config/omarchy/plugins/ryok73.island-cap
+   ```
+
+4. シェルを再起動します。
+
+   ```bash
+   omarchy restart shell
+   ```
 
 ### AI バーのセッションの記録
 
@@ -400,6 +387,8 @@ omarchy-shell shell reloadPlugins
 omarchy restart shell
 ```
 
+`plugins/ryok73.shared/` のファイルの変更が反映されない場合は、シェル全体を再起動します。
+
 注意: `omarchy restart shell` は、バーとメニューなど、シェルの画面をすべて一度閉じます。
 
 ### 表示されないとき
@@ -443,4 +432,10 @@ omarchy font list
 
 ```bash
 cd plugins/media-bar && node --test tests/
+```
+
+`scripts/` のテストは、リポジトリのルートで実行します。
+
+```bash
+node --test scripts/tests/*.test.js
 ```

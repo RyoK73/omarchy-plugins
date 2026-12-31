@@ -2,6 +2,7 @@ import QtQuick
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../ryok73.shared"
 
 BarWidget {
   id: root
@@ -208,8 +209,8 @@ BarWidget {
   // implicit size still follows the blocks synchronously rather than waiting
   // on a positioner's polish.
   readonly property real contentWidth: orientationLoader.item ? orientationLoader.item.implicitWidth : 0
-  // Shown icons keep their distance from the clock, which adds no margin of its own.
-  implicitWidth: contentWidth + (!vertical && contentWidth > 0 ? Style.space(20) : 0)
+  readonly property real contentInset: vertical ? 0 : island.outerMargin + island.padding
+  implicitWidth: vertical || contentWidth <= 0 ? contentWidth : Math.ceil(contentWidth) + contentInset * 2
   implicitHeight: orientationLoader.item ? orientationLoader.item.implicitHeight : 0
 
   ShellIpc {
@@ -236,15 +237,18 @@ BarWidget {
   // monitor). Load only the tree that matches the bar orientation instead.
   Loader {
     id: orientationLoader
+    x: root.contentInset
     y: root.vertical ? 0 : Style.space(5)
     sourceComponent: root.vertical ? verticalIndicatorsTree : horizontalIndicatorsTree
   }
 
   IslandSurface {
+    id: island
     z: -2
-    visible: !root.vertical
+    visible: !root.vertical && root.contentWidth > 0
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: outerMargin
+    width: parent.width - outerMargin * 2
     height: root.barSize - Style.space(10)
   }
 

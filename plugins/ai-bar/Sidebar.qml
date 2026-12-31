@@ -5,6 +5,7 @@ import Quickshell.Wayland
 import qs.Commons
 import qs.Commons as Commons
 import "SessionList.js" as SessionList
+import "../ryok73.shared"
 
 PanelWindow {
   id: sidebar
@@ -378,7 +379,6 @@ PanelWindow {
 
   IslandSurface {
     anchors.fill: parent
-    roundedSide: "both"
     cornerRadius: Style.cornerRadius
   }
 

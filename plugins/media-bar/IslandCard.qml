@@ -27,6 +27,7 @@ import Quickshell
 import Quickshell.Hyprland
 import qs.Commons
 import qs.Commons as Commons
+import "../ryok73.shared"
 
 PopupWindow {
   id: root
@@ -161,7 +162,6 @@ PopupWindow {
 
     IslandSurface {
       anchors.fill: parent
-      roundedSide: "both"
       cornerRadius: Style.space(24)
     }
 

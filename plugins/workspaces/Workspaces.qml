@@ -6,6 +6,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "../ryok73.shared"
 
 BarWidget {
   id: root
@@ -233,18 +234,18 @@ BarWidget {
     function refresh(): void { root.broadcast("refresh") }
   }
 
-  readonly property real trailingGap: root.vertical ? 0 : Style.spaceReal(1.5)
-
   readonly property real islandHeight: root.barSize - Style.space(10)
+  readonly property real contentInset: root.vertical ? 0 : island.outerMargin + island.padding
 
-  // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
-  implicitWidth: Math.ceil(grid.implicitWidth + trailingGap)
+  implicitWidth: Math.ceil(grid.implicitWidth) + contentInset * 2
   implicitHeight: root.vertical ? grid.implicitHeight : root.barSize
 
   IslandSurface {
+    id: island
     visible: !root.vertical
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: outerMargin
+    width: parent.width - outerMargin * 2
     height: root.islandHeight
   }
 
@@ -252,7 +253,8 @@ BarWidget {
     id: grid
     anchors.fill: parent
     anchors.topMargin: root.vertical ? 0 : root.barSize - root.islandHeight
-    anchors.rightMargin: root.trailingGap
+    anchors.leftMargin: root.contentInset
+    anchors.rightMargin: root.contentInset
     columns: root.vertical ? 1 : root.workspaceIds().length
     columnSpacing: root.vertical ? 0 : Style.space(1)
     rowSpacing: root.vertical ? Style.space(2) : 0

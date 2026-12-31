@@ -6,6 +6,7 @@ import qs.Commons
 import qs.Commons as Commons
 import "Model.js" as Model
 import "SessionList.js" as SessionList
+import "../ryok73.shared"
 
 BarWidget {
   id: root
@@ -209,19 +210,23 @@ BarWidget {
     onTriggered: root.nowMs = Date.now()
   }
 
-  // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
-  implicitWidth: Math.ceil(row.implicitWidth)
+  readonly property real islandMargin: vertical ? 0 : island.outerMargin
+  readonly property real contentInset: vertical ? 0 : island.outerMargin + island.padding
+
+  implicitWidth: Math.ceil(row.implicitWidth) + contentInset * 2
   implicitHeight: barSize
 
   IslandSurface {
     id: island
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: root.islandMargin
+    width: parent.width - root.islandMargin * 2
     height: root.barSize - Style.space(10)
   }
 
   Row {
     id: row
+    x: root.contentInset
     anchors.verticalCenter: island.verticalCenter
     spacing: Style.space(12)
 
@@ -273,6 +278,8 @@ BarWidget {
   Item {
     id: clickArea
     anchors.fill: parent
+    anchors.leftMargin: root.islandMargin
+    anchors.rightMargin: root.islandMargin
 
     function triggerPress(button) {
       if (button === Qt.LeftButton) root.toggleSidebar()

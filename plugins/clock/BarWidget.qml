@@ -3,6 +3,7 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 import "Model.js" as Model
+import "../ryok73.shared"
 
 // Date/time label for the bar, and the host for the calendar popup.
 //
@@ -130,7 +131,9 @@ BarWidget {
     if ("hostWidget" in target) target.hostWidget = root
   }
 
-  implicitWidth: button.implicitWidth
+  readonly property real contentInset: vertical ? 0 : island.outerMargin + island.padding
+
+  implicitWidth: button.implicitWidth + contentInset * 2
   implicitHeight: vertical ? button.implicitHeight : barSize
 
   onBarChanged: injectPanel()
@@ -168,9 +171,11 @@ BarWidget {
   }
 
   IslandSurface {
+    id: island
     visible: !root.vertical
     anchors.bottom: parent.bottom
-    width: parent.width
+    x: outerMargin
+    width: parent.width - outerMargin * 2
     height: root.islandHeight
   }
 
@@ -178,14 +183,14 @@ BarWidget {
     id: button
     anchors.fill: parent
     anchors.topMargin: root.vertical ? 0 : root.barSize - root.islandHeight
+    anchors.leftMargin: root.contentInset
+    anchors.rightMargin: root.contentInset
     bar: root.bar
     // The island is dark, while the bar's own text color follows the wallpaper behind a clear bar.
     foreground: Commons.Color.popups.text
     text: root.vertical ? "" : root.displayText
     labelVisible: false
     hasVisualContent: root.vertical ? root.verticalLines.length > 0 : text !== ""
-    // A fractional width puts the next island piece between two pixels, and the wallpaper shows through the seam.
-    // The island caps already pad both ends by their radius, so the label adds no margin of its own.
     fixedWidth: root.vertical ? -1 : Math.ceil(labelRow.implicitWidth)
     fixedHeight: root.vertical ? root.verticalLines.length * Style.bar.iconSlot : root.islandHeight
     verticalPadding: 8.75
